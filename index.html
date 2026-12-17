@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>أرشيفي — Archive App</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f4f6f5; color: #1b2420; padding: 16px; }
+    .app { max-width: 720px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.3rem; }
+    .count { background: #e2ece7; color: #1f5c3e; padding: 4px 10px; border-radius: 999px; font-size: 0.85rem; font-weight: bold; }
+    .card-box { background: #fff; padding: 14px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 14px; }
+    input, select, textarea {
+      width: 100%; padding: 10px; margin-bottom: 10px;
+      border: 1px solid #d5ded9; border-radius: 8px; font-size: 0.95rem; background: #fcfdfd;
+    }
+    textarea { min-height: 85px; resize: vertical; }
+    button {
+      background: #1f5c3e; color: #fff; border: none; padding: 10px 16px;
+      border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+    }
+    button.secondary { background: #eef2f0; color: #1b2420; }
+    button.danger { background: #b83227; padding: 6px 10px; font-size: 0.8rem; }
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .toolbar input { margin-bottom: 0; flex: 2; }
+    .toolbar select { margin-bottom: 0; flex: 1; }
+    .item { background: #fff; padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; border-right: 4px solid #1f5c3e; }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .badge { font-size: 0.78rem; background: #eef5f1; color: #1f5c3e; padding: 2px 8px; border-radius: 6px; }
+    .date { font-size: 0.75rem; color: #6b7772; }
+    .item-title { font-weight: bold; margin-bottom: 4px; }
+    .item-body { margin: 0; white-space: pre-wrap; line-height: 1.5; font-size: 0.92rem; }
+    .empty { text-align: center; color: #6b7772; padding: 24px; background: #fff; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>أرشيفي</h1>
+      <span class="count" id="countBadge">0 بطاقة</span>
+    </header>
+
+    <div class="card-box">
+      <input type="text" id="titleInput" placeholder="عنوان البطاقة أو الملاحظة..." />
+      <select id="categoryInput">
+        <option value="عام">عام</option>
+        <option value="ملاحظات">ملاحظات</option>
+        <option value="أفكار">أفكار</option>
+        <option value="مراجع">مراجع</option>
+      </select>
+      <textarea id="bodyInput" placeholder="اكتب التفاصيل هنا..."></textarea>
+      <button id="addBtn">حفظ في الأرشيف</button>
+    </div>
+
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="ابحث بالعنوان أو النص..." />
+      <select id="filterCategory">
+        <option value="الكل">كل التصنيفات</option>
+        <option value="عام">عام</option>
+        <option value="ملاحظات">ملاحظات</option>
+        <option value="أفكار">أفكار</option>
+        <option value="مراجع">مراجع</option>
+      </select>
+    </div>
+
+    <div id="listContainer"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'archive_app_cards_v1';
+    let cards = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    const titleInput = document.getElementById('titleInput');
+    const categoryInput = document.getElementById('categoryInput');
+    const bodyInput = document.getElementById('bodyInput');
+    const addBtn = document.getElementById('addBtn');
+    const searchInput = document.getElementById('searchInput');
+    const filterCategory = document.getElementById('filterCategory');
+    const listContainer = document.getElementById('listContainer');
+    const countBadge = document.getElementById('countBadge');
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderCards() {
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = filterCategory.value;
+
+      const filtered = cards.filter(c => {
+        const matchCat = cat === 'الكل' || c.category === cat;
+        const matchText = !q ||
+          c.title.toLowerCase().includes(q) ||
+          c.body.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      countBadge.textContent = `${cards.length} بطاقة`;
+
+      if (filtered.length === 0) {
+        listContainer.innerHTML = `<div class="empty">لا توجد بطاقات مطابقة حالياً.</div>`;
+        return;
+      }
+
+      listContainer.innerHTML = filtered.map(c => `
+        <div class="item">
+          <div class="item-top">
+            <div>
+              <span class="badge">${escapeHtml(c.category)}</span>
+              <span class="date">${escapeHtml(c.date)}</span>
+            </div>
+            <button class="danger" onclick="deleteCard('${c.id}')">حذف</button>
+          </div>
+          <div class="item-title">${escapeHtml(c.title || 'بدون عنوان')}</div>
+          <p class="item-body">${escapeHtml(c.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    window.deleteCard = function(id) {
+      cards = cards.filter(c => c.id !== id);
+      saveCards();
+      renderCards();
+    };
+
+    addBtn.addEventListener('click', () => {
+      const title = titleInput.value.trim();
+      const body = bodyInput.value.trim();
+      const category = categoryInput.value;
+
+      if (!title && !body) return;
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      cards.unshift({
+        id: String(Date.now()),
+        title,
+        body,
+        category,
+        date: dateStr
+      });
+
+      saveCards();
+      renderCards();
+      titleInput.value = '';
+      bodyInput.value = '';
+    });
+
+    searchInput.addEventListener('input', renderCards);
+    filterCategory.addEventListener('change', renderCards);
+
+    renderCards();
+  </script>
+</body>
+</html>
