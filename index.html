@@ -1,74 +1,190 @@
-cd ~/projects/archive-app
-cat << 'EOF' > index.html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>أرشيفي — Archive App</title>
+  <title>خزنة الصور والملفات والمستندات برقم سري</title>
+
+  <!-- خطوط عربية حديثة (Cairo & Tajawal) مع بدائل آمنة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Tajawal', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Tajawal', 'Cairo', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            vault: {
+              950: '#060d18',
+              900: '#0b1526',
+              850: '#101e36',
+              800: '#172947',
+              700: '#21385e',
+            },
+            emerald: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            },
+            amber: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+            }
+          },
+          boxShadow: {
+            'vault-card': '0 4px 20px -4px rgba(6, 13, 24, 0.08), 0 1px 4px rgba(6, 13, 24, 0.04)',
+            'vault-hover': '0 14px 30px -8px rgba(5, 150, 105, 0.16), 0 4px 12px -4px rgba(6, 13, 24, 0.06)',
+            'vault-modal': '0 25px 65px -15px rgba(6, 13, 24, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
   <style>
-    :root {
-      --bg: #f1f5f3;
-      --surface: #ffffff;
-      --surface-2: #f7faf8;
-      --text: #18221e;
-      --muted: #5f6f68;
-      --border: #d5e0da;
-      --primary: #1b5e3f;
-      --primary-hover: #144830;
-      --soft: #e6f1ec;
-      --danger: #b83227;
-      --warn: #b7791f;
-      --shadow: 0 4px 16px rgba(15, 35, 25, 0.06);
+    body {
+      font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+      background-color: #f4f7fa;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
     }
-    body.dark {
-      --bg: #0f1613;
-      --surface: #18221e;
-      --surface-2: #1f2b26;
-      --text: #ecf3ef;
-      --muted: #9eb0a7;
-      --border: #2c3d35;
-      --primary: #2d8a60;
-      --primary-hover: #257350;
-      --soft: #21362c;
-      --danger: #d9534f;
-      --warn: #d69e2e;
-      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; transition: background .2s, color .2s; }
-    .app { max-width: 740px; margin: 0 auto; padding-bottom: 30px; }
 
-    header {
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-      margin-bottom: 14px; background: var(--surface); padding: 12px 14px;
-      border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--border);
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 12px; background: var(--primary); color: #fff;
-      display: grid; place-items: center; font-weight: 800; font-size: 1.1rem;
-    }
-    h1 { margin: 0; font-size: 1.18rem; }
-    .sub { font-size: 0.78rem; color: var(--muted); }
-    .header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .count { background: var(--soft); color: var(--primary); padding: 5px 11px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; }
 
-    .panel {
-      background: var(--surface); padding: 14px; border-radius: 16px;
-      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 14px;
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
     }
-    .panel-title { font-weight: 700; font-size: 0.95rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
-
-    input, select, textarea {
-      width: 100%; padding: 10px 12px; margin-bottom: 10px; color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; font-size: 0.94rem; background: var(--surface-2);
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
     }
-    input:focus, select:focus, textarea:focus { outline: 2px solid var(--soft); border-color: var(--primary); }
-    textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .row > * { flex: 1; min-width: 120px; }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
 
-    button {
-      background: var(--primary); color: #fff; border: none; padding: 10px 14px;
-      border-radius: 10px; font-size: 
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop {
+      animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes shakeHorizontal {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(7px); }
+      40% { transform: translateX(-7px); }
+      60% { transform: translateX(5px); }
+      80% { transform: translateX(-5px); }
+    }
+
+    .animate-shake {
+      animation: shakeHorizontal 0.36s ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f4f7fa] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ===================================================================== -->
+  <!-- شاشة القفل / إعداد الرقم السري (Lock / Setup Screen)                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="lockScreen"
+    class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-br from-vault-950 via-vault-900 to-vault-800 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="lockTitle"
+  >
+    <div id="lockCard" class="w-full max-w-md bg-vault-900/95 border border-white/10 rounded-3xl shadow-vault-modal p-6 sm:p-8 text-white animate-pop my-auto">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shadow-lg shadow-emerald-600/30 mb-4">
+          <svg id="lockIconSvg" class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 mb-2">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+          تشفير محلي PBKDF2 + AES-GCM
+        </span>
+        <h1 id="lockTitle" class="text-xl sm:text-2xl font-extrabold font-display tracking-tight">
+          خزنة الصور والملفات والمستندات
+        </h1>
+        <p id="lockSubtitle" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+          أدخل الرقم السري أو كلمة المرور لفتح الخزنة وفك تشفير ملفاتك.
+        </p>
+      </div>
+
+      <!-- وضع إعداد رقم سري لأول مرة -->
+      <form id="setupPasscodeForm" class="hidden space-y-4">
+        <div>
+          <label for="setupPinInput" class="block text-xs font-bold text-slate-200 mb-1.5">
+            إنشاء رقم سري أو كلمة مرور (4 أحرف/أرقام على الأقل) <span class="text-amber-400">*</span>
+          </label>
+          <div class="relative">
+            <input
+              id="setupPinInput"
+              type="password"
+              autocomplete="new-password"
+              placeholder="مثال: 123456 أو كلمة سر قوية"
+              class="w-full px-4 py-3 rounded-xl bg-vault-950/90 border border-white/15 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 outline-none transition"
+            />
+            <button
+              type="button"
+              data-toggle-visibility="setupPinInput"
+              class="absolute inset-y-0 left-3 flex items-center text-slate-400 hover:text-white cursor-pointer"
+              title="إظهار / إخفاء"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label for="setupPinConfirmInput" class="block text-xs font-bold text-slate-200 mb-1.5">
+            تأكيد الرقم السري / كلمة المرور <span class="text-amber-400">*</span>
+          </label>
+          <input
+            id="setupPinConfirmInput"
+            type="password"
+            autocomplete="new-password"
+            placeholder="أعد إدخال الرقم السري للتأكيد"
+            class="w-full px-4 py-3 rounded-xl bg-vault-950/90 border border-white/15 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 outline-none transition"
+          />
+        </div>
+
+        <div id="setupError
