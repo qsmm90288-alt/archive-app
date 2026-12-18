@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>خزنة الصور والملفات والمستندات برقم سري</title>
 
+  <!-- إعدادات PWA والتثبيت على الهاتف والكمبيوتر -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1526" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="خزنتي" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%230b1526'/%3E%3Cpath fill='%2310b981' d='M96 42a28 28 0 0 0-28 28v14h-8a14 14 0 0 0-14 14v44a14 14 0 0 0 14 14h72a14 14 0 0 0 14-14V98a14 14 0 0 0-14-14h-8V70a28 28 0 0 0-28-28zm-14 28a14 14 0 0 1 28 0v14H82V70zm14 40a10 10 0 0 1 5 18.66V136a5 5 0 0 1-10 0v-7.34A10 10 0 0 1 96 110z'/%3E%3C/svg%3E"
+  />
+
   <!-- خطوط عربية حديثة (Cairo & Tajawal) مع بدائل آمنة -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -303,6 +316,18 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btnInstallPwa"
+              type="button"
+              class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 transition cursor-pointer"
+              title="تثبيت التطبيق على الجهاز"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16" />
+              </svg>
+              <span>تثبيت التطبيق</span>
+            </button>
+
             <button
               id="btnOpenSecurityModal"
               type="button"
@@ -906,7 +931,8 @@
         previewObjectUrl: null,
         pendingBackupBundle: null,
         pendingBackupFileName: '',
-        idleTimer: null
+        idleTimer: null,
+        deferredInstallPrompt: null
       };
 
       let confirmCallback = null;
@@ -940,6 +966,7 @@
         btnSubmitImportBackup: document.getElementById('btnSubmitImportBackup'),
 
         vaultApp: document.getElementById('vaultApp'),
+        btnInstallPwa: document.getElementById('btnInstallPwa'),
         btnOpenSecurityModal: document.getElementById('btnOpenSecurityModal'),
         btnExportBackup: document.getElementById('btnExportBackup'),
         btnTriggerImportBackup: document.getElementById('btnTriggerImportBackup'),
@@ -1846,7 +1873,6 @@
           const importedItems = Array.isArray(payload.items) ? payload.items : [];
 
           if (!vaultState.unlocked) {
-            // استعادة الخزنة بالكامل وهي مقفلة (أو تهيئتها لأول مرة) بنفس الرقم السري للنسخة الاحتياطية
             const verifier = await encryptJsonPayload(backupKey, { ok: true, app: 'SecureVault', restoredAt: Date.now() });
             const prevMeta = getVaultMeta();
             await clearAllEncryptedRecordsFromDb();
@@ -2156,6 +2182,47 @@
         renderVault();
       }
 
+      function registerServiceWorkerAndInstallPrompt() {
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          vaultState.deferredInstallPrompt = e;
+          el.btnInstallPwa.classList.remove('hidden');
+          el.btnInstallPwa.classList.add('inline-flex');
+        });
+
+        window.addEventListener('appinstalled', () => {
+          vaultState.deferredInstallPrompt = null;
+          el.btnInstallPwa.classList.add('hidden');
+          el.btnInstallPwa.classList.remove('inline-flex');
+          showToast('تم تثبيت الخزنة على جهازك بنجاح');
+        });
+
+        el.btnInstallPwa.addEventListener('click', async () => {
+          const promptEvent = vaultState.deferredInstallPrompt;
+          if (!promptEvent) return;
+          promptEvent.prompt();
+          const { outcome } = await promptEvent.userChoice;
+          vaultState.deferredInstallPrompt = null;
+          if (outcome === 'accepted') {
+            el.btnInstallPwa.classList.add('hidden');
+            el.btnInstallPwa.classList.remove('inline-flex');
+          }
+        });
+
+        const isSecureContextLocal =
+          window.location.protocol === 'https:' ||
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1';
+
+        if ('serviceWorker' in navigator && isSecureContextLocal) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((err) => {
+              console.warn('تعذر تسجيل Service Worker:', err);
+            });
+          });
+        }
+      }
+
       function bindAllEvents() {
         document.querySelectorAll('[data-toggle-visibility]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -2319,6 +2386,7 @@
 
       function initVault() {
         bindAllEvents();
+        registerServiceWorkerAndInstallPrompt();
         syncLockScreenMode();
       }
 
@@ -2326,4 +2394,4 @@
     })();
   </script>
 </body>
-            </html>
+  </html>
