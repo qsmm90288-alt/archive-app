@@ -128,9 +128,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#f4f7fa] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
 
-  <!-- ===================================================================== -->
-  <!-- شاشة القفل / إعداد الرقم السري (Lock / Setup Screen)                  -->
-  <!-- ===================================================================== -->
+  <!-- شاشة القفل / إعداد الرقم السري -->
   <div
     id="lockScreen"
     class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-br from-vault-950 via-vault-900 to-vault-800 overflow-y-auto"
@@ -287,9 +285,7 @@
   <!-- مدخل ملف النسخة الاحتياطية المشترك -->
   <input id="importBackupFileInput" type="file" accept=".vault,.json,application/json" class="hidden" />
 
-  <!-- ===================================================================== -->
-  <!-- الواجهة الرئيسية للخزنة بعد الفتح (Main Vault Workspace)              -->
-  <!-- ===================================================================== -->
+  <!-- الواجهة الرئيسية للخزنة بعد الفتح -->
   <div id="vaultApp" class="hidden flex-1 flex flex-col">
     <header class="sticky top-0 z-30 bg-vault-900 text-white border-b border-white/10 shadow-md">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -599,9 +595,7 @@
     </footer>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- نافذة استيراد نسخة احتياطية مشفرة (تعمل حتى والمنصة مقفلة)        -->
-  <!-- ===================================================================== -->
+  <!-- نافذة استيراد نسخة احتياطية مشفرة -->
   <div
     id="importBackupModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/75 backdrop-blur-xs"
@@ -662,9 +656,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- نافذة إضافة وتشفير الملفات / الصور / المستندات                     -->
-  <!-- ===================================================================== -->
+  <!-- نافذة إضافة وتشفير الملفات / الصور / المستندات -->
   <div
     id="uploadModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs"
@@ -750,9 +742,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- نافذة تعديل بيانات عنصر محفوظ                                        -->
-  <!-- ===================================================================== -->
+  <!-- نافذة تعديل بيانات عنصر محفوظ -->
   <div
     id="editItemModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs"
@@ -806,9 +796,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- عارض الصور والمستندات والملفات (Lightbox & Previewer)               -->
-  <!-- ===================================================================== -->
+  <!-- عارض الصور والمستندات والملفات -->
   <div
     id="previewModal"
     class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-vault-950/85 backdrop-blur-sm"
@@ -843,9 +831,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- نافذة الأمان                                                         -->
-  <!-- ===================================================================== -->
+  <!-- نافذة الأمان -->
   <div id="securityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-vault-modal border border-slate-200 overflow-hidden animate-pop">
       <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
@@ -889,9 +875,7 @@
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- نافذة التأكيد المخصصة                                                -->
-  <!-- ===================================================================== -->
+  <!-- نافذة التأكيد المخصصة -->
   <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs" role="dialog" aria-modal="true">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-vault-modal border border-slate-200 p-6 animate-pop">
       <h3 id="confirmDialogTitle" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h3>
@@ -2394,8 +2378,8 @@
     })();
   </script>
 </body>
-  </html>
-{
+                </html>
+                {
   "name": "خزنة الصور والملفات والمستندات",
   "short_name": "خزنتي",
   "description": "خزنة مشفرة محلياً للصور والمستندات والملفات برقم سري",
@@ -2479,4 +2463,3 @@ self.addEventListener('fetch', (event) => {
       .catch(() => caches.match(event.request))
   );
 });
-
