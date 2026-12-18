@@ -187,4 +187,2143 @@
           />
         </div>
 
-        <div id="setupError
+        <div id="setupError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-200"></div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 active:scale-[0.99] transition cursor-pointer"
+        >
+          تفعيل وحماية الخزنة الآن
+        </button>
+
+        <div class="pt-2 flex items-center justify-center">
+          <button
+            id="btnSetupImportBackup"
+            type="button"
+            class="text-xs text-amber-300 hover:text-amber-200 font-semibold transition cursor-pointer"
+          >
+            أو استعادة خزنة من نسخة احتياطية (.vault)
+          </button>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed text-center pt-1">
+          تنبيه أمني: يتم اشتقاق مفتاح التشفير محلياً من رقمك السري، لذا احفظه في مكان آمن لأنه لا يمكن استعادة البيانات المشفرة بدونه.
+        </p>
+      </form>
+
+      <!-- وضع فتح الخزنة المقفلة -->
+      <form id="unlockForm" class="hidden space-y-4">
+        <div>
+          <label for="unlockPinInput" class="block text-xs font-bold text-slate-200 mb-1.5">
+            الرقم السري / كلمة المرور
+          </label>
+          <div class="relative">
+            <input
+              id="unlockPinInput"
+              type="password"
+              autocomplete="current-password"
+              placeholder="أدخل الرقم السري لفتح الخزنة..."
+              class="w-full px-4 py-3 rounded-xl bg-vault-950/90 border border-white/15 text-white placeholder-slate-500 text-sm focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 outline-none transition"
+            />
+            <button
+              type="button"
+              data-toggle-visibility="unlockPinInput"
+              class="absolute inset-y-0 left-3 flex items-center text-slate-400 hover:text-white cursor-pointer"
+              title="إظهار / إخفاء"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="unlockError" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs font-semibold text-rose-200"></div>
+
+        <button
+          type="submit"
+          class="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+          </svg>
+          <span>فتح الخزنة</span>
+        </button>
+
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <button
+            id="btnLockImportBackup"
+            type="button"
+            class="hover:text-amber-300 font-semibold transition cursor-pointer"
+          >
+            استعادة من نسخة احتياطية
+          </button>
+          <button
+            id="btnResetVaultOption"
+            type="button"
+            class="hover:text-rose-300 font-semibold transition cursor-pointer"
+          >
+            إعادة ضبط الخزنة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- مدخل ملف النسخة الاحتياطية المشترك -->
+  <input id="importBackupFileInput" type="file" accept=".vault,.json,application/json" class="hidden" />
+
+  <!-- ===================================================================== -->
+  <!-- الواجهة الرئيسية للخزنة بعد الفتح (Main Vault Workspace)              -->
+  <!-- ===================================================================== -->
+  <div id="vaultApp" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-vault-900 text-white border-b border-white/10 shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-emerald-600/25 shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h1 class="text-base sm:text-xl font-extrabold font-display truncate">
+                  خزنة الصور والملفات والمستندات
+                </h1>
+                <span class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  مشفّرة ومفتوحة
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 truncate">
+                حفظ آمن للصور، المستندات، والملفات الخاصة مع تشفير AES-GCM ونسخ احتياطي مشفّر
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btnOpenSecurityModal"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-slate-100 border border-white/10 transition cursor-pointer"
+              title="تغيير الرقم السري وإعدادات القفل التلقائي"
+            >
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span class="hidden sm:inline">الأمان والرقم السري</span>
+            </button>
+
+            <button
+              id="btnExportBackup"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-slate-100 border border-white/10 transition cursor-pointer"
+              title="تصدير نسخة احتياطية مشفرة (.vault)"
+            >
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              <span class="hidden sm:inline">نسخة احتياطية</span>
+            </button>
+
+            <button
+              id="btnTriggerImportBackup"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/15 text-slate-100 border border-white/10 transition cursor-pointer"
+              title="استيراد ملف نسخة احتياطية (.vault أو .json)"
+            >
+              <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              <span class="hidden sm:inline">استيراد</span>
+            </button>
+
+            <button
+              id="btnOpenUploadModal"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/30 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>إضافة للخزنة</span>
+            </button>
+
+            <button
+              id="btnLockVaultNow"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-400 text-vault-950 shadow-sm transition cursor-pointer"
+              title="قفل الخزنة فوراً"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>قفل الخزنة الآن</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      <!-- مؤشر التخزين والإحصائيات -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-vault-card flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">إجمالي العناصر المحفوظة</p>
+            <p id="statCountAll" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 tabular-nums">0</p>
+            <p id="statStarredText" class="text-[11px] text-amber-600 font-semibold mt-1 tabular-nums">0 في المفضلة</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-vault-900/5 text-vault-800 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-vault-card flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">الصور واللقطات</p>
+            <p id="statCountPhotos" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1 tabular-nums">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">JPG, PNG, WebP, GIF</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-vault-card flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold text-slate-500">المستندات والملفات الأخرى</p>
+            <p id="statCountDocsOther" class="text-2xl sm:text-3xl font-extrabold text-vault-800 mt-1 tabular-nums">0</p>
+            <p id="statDocsOtherBreakdown" class="text-[11px] text-slate-400 mt-1 tabular-nums">0 مستند • 0 ملف آخر</p>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-vault-card flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-slate-500">المساحة المستخدمة (IndexedDB)</p>
+              <p id="statStorageSize" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">0 بايت</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+              مشفّر بالكامل
+            </span>
+          </div>
+          <div class="mt-3">
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="storageProgressBar" class="h-full bg-gradient-to-l from-emerald-500 to-vault-800 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+            <p id="storageQuotaNote" class="text-[11px] text-slate-400 mt-1 tabular-nums">سعة عالية متاحة عبر قاعدة بيانات المتصفح</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- منطقة السحب والإفلات السريع -->
+      <section
+        id="quickDropzone"
+        class="bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 hover:bg-emerald-50/30 transition p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer"
+      >
+        <div class="flex items-center gap-3.5 text-center sm:text-right">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm font-extrabold text-slate-800">
+              اسحب وأفلت الصور أو المستندات أو الملفات هنا لحفظها وتشفيرها فوراً
+            </p>
+            <p class="text-xs text-slate-500 mt-0.5">
+              يدعم الصور (JPG, PNG, WebP, GIF) والمستندات (PDF, DOC/DOCX, TXT, MD, CSV, XLSX) وغيرها — أو اضغط للاختيار
+            </p>
+          </div>
+        </div>
+        <button
+          id="btnQuickChooseFiles"
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-vault-900 hover:bg-vault-800 text-white shrink-0 transition cursor-pointer"
+        >
+          اختيار ملفات
+        </button>
+      </section>
+
+      <!-- شريط التصنيفات، المجلدات، البحث، والترتيب -->
+      <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-vault-card space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200/70 self-start">
+            <button type="button" data-category-tab="all" class="category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-vault-900 shadow-xs transition cursor-pointer">
+              الكل (<span id="tabAllNum" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" data-category-tab="photo" class="category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              الصور (<span id="tabPhotoNum" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" data-category-tab="document" class="category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              المستندات (<span id="tabDocNum" class="tabular-nums">0</span>)
+            </button>
+            <button type="button" data-category-tab="other" class="category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+              ملفات أخرى (<span id="tabOtherNum" class="tabular-nums">0</span>)
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btnFilterStarred"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+              </svg>
+              <span>المفضلة فقط</span>
+            </button>
+
+            <button
+              id="btnClearFilters"
+              type="button"
+              class="hidden items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+              <span>مسح الفلاتر</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-5 relative">
+            <span class="absolute inset-y-0 right-3.5 flex items-center text-slate-400 pointer-events-none">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </span>
+            <input
+              id="searchVaultInput"
+              type="text"
+              placeholder="ابحث بالعنوان، اسم الملف، الملاحظات، المجلد، أو الوسوم..."
+              class="w-full pr-10 pl-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/15 outline-none transition"
+            />
+          </div>
+
+          <div class="md:col-span-3">
+            <select id="folderFilterSelect" aria-label="تصفية حسب المجلد" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:border-emerald-500 outline-none transition cursor-pointer">
+              <option value="all">جميع المجلدات</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <select id="tagFilterSelect" aria-label="تصفية حسب الوسم" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:border-emerald-500 outline-none transition cursor-pointer">
+              <option value="all">جميع الوسوم</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2">
+            <select id="sortVaultSelect" aria-label="ترتيب العناصر" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 focus:bg-white focus:border-emerald-500 outline-none transition cursor-pointer">
+              <option value="newest">الأحدث إضافة</option>
+              <option value="oldest">الأقدم إضافة</option>
+              <option value="name_asc">الاسم (أ - ي)</option>
+              <option value="size_desc">الأكبر حجماً</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 px-1">
+        <p id="vaultResultsText">عرض <span class="font-bold text-slate-800 tabular-nums">0</span> عنصر</p>
+        <p id="autoLockStatusText" class="text-slate-400">القفل التلقائي: 5 دقائق من الخمول</p>
+      </div>
+
+      <section id="vaultGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></section>
+
+      <section id="vaultEmptyState" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 sm:p-14 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h3 id="emptyTitle" class="text-base sm:text-lg font-extrabold text-slate-800">خزنتك جاهزة وآمنة</h3>
+        <p id="emptyDesc" class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-lg mx-auto leading-relaxed">
+          ابدأ بإضافة صورك الخاصة، مستنداتك المهمة (PDF, DOCX, TXT, CSV)، أو ملفاتك الأخرى. سيتم تشفير كل عنصر محلياً قبل حفظه في قاعدة بيانات المتصفح.
+        </p>
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="btnEmptyUpload" type="button" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">
+            + إضافة أول ملف أو صورة
+          </button>
+          <button id="btnEmptyCreateSample" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            إنشاء مذكرة ترحيبية مشفّرة
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-white border-t border-slate-200/80 mt-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <span>خزنة الصور والملفات والمستندات برقم سري — تشفير كامل في المتصفح</span>
+        <span>جميع البيانات المخزنة مشفرة بمعيار AES-GCM</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة استيراد نسخة احتياطية مشفرة (تعمل حتى والمنصة مقفلة)        -->
+  <!-- ===================================================================== -->
+  <div
+    id="importBackupModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/75 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="importBackupTitle"
+  >
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-vault-modal border border-slate-200 overflow-hidden animate-pop">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 id="importBackupTitle" class="text-base sm:text-lg font-extrabold text-slate-900">استعادة نسخة احتياطية</h2>
+          <p id="importBackupFileMeta" class="text-xs text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button id="btnCloseImportBackupModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="importBackupForm" class="p-6 space-y-4">
+        <div>
+          <label for="backupPinInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            الرقم السري الخاص بالنسخة الاحتياطية <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="backupPinInput"
+            type="password"
+            required
+            placeholder="أدخل الرقم السري لفك تشفير الملف..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition"
+          />
+        </div>
+
+        <div id="importModeBox" class="hidden space-y-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <p class="text-xs font-extrabold text-slate-800">طريقة الاستعادة</p>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="radio" name="importMode" value="merge" checked class="accent-emerald-600" />
+            <span>دمج العناصر مع الخزنة الحالية (وإعادة تشفيرها بمفتاح الخزنة)</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input type="radio" name="importMode" value="replace" class="accent-rose-600" />
+            <span>استبدال الخزنة الحالية بالكامل بمحتوى النسخة الاحتياطية</span>
+          </label>
+        </div>
+
+        <div id="importBackupError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" id="btnCancelImportBackupModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+            إلغاء
+          </button>
+          <button id="btnSubmitImportBackup" type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+            فك التشفير والاستعادة
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة إضافة وتشفير الملفات / الصور / المستندات                     -->
+  <!-- ===================================================================== -->
+  <div
+    id="uploadModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="uploadModalTitle"
+  >
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-vault-modal border border-slate-200 overflow-hidden animate-pop max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h2 id="uploadModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">إضافة عناصر وتشفيرها في الخزنة</h2>
+          <p class="text-xs text-slate-500">اختر صورة واحدة أو عدة ملفات ومستندات مع إمكانية ضغط الصور تلقائياً</p>
+        </div>
+        <button id="btnCloseUploadModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="p-6 overflow-y-auto space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">
+            الملفات والصور والمستندات <span class="text-rose-500">*</span>
+          </label>
+          <div id="modalDropArea" class="rounded-2xl border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50/70 p-4 text-center transition cursor-pointer">
+            <input
+              id="filePickerInput"
+              type="file"
+              multiple
+              accept="image/jpeg,image/png,image/webp,image/gif,.pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.xls,application/pdf,text/plain,text/csv"
+              class="hidden"
+            />
+            <p class="text-xs sm:text-sm font-bold text-slate-700">اضغط لاختيار ملفات أو اسحبها إلى هنا</p>
+            <p class="text-[11px] text-slate-400 mt-1">صور (JPG, PNG, WebP, GIF) • مستندات (PDF, DOC/DOCX, TXT, MD, CSV, XLSX) • ملفات أخرى</p>
+          </div>
+          <div id="selectedFilesList" class="mt-3 space-y-2 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200/70">
+          <div>
+            <p class="text-xs font-extrabold text-slate-800">ضغط الصور الكبيرة تلقائياً قبل التشفير</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">يقلل حجم صور الهاتف الكبيرة (الحد الأقصى 1600px) مع الحفاظ على وضوح ممتاز</p>
+          </div>
+          <input id="compressImagesCheckbox" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded cursor-pointer shrink-0" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="uploadTitleInput" class="block text-xs font-bold text-slate-700 mb-1.5">عنوان مخصص (اختياري)</label>
+            <input id="uploadTitleInput" type="text" placeholder="إذا تُرك فارغاً يُستخدم اسم الملف" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+          </div>
+          <div>
+            <label for="uploadFolderInput" class="block text-xs font-bold text-slate-700 mb-1.5">المجلد المخصص</label>
+            <input id="uploadFolderInput" type="text" list="existingFoldersDatalist" placeholder="مثال: الهويات، العقود، العائلة" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+            <datalist id="existingFoldersDatalist"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+          <div class="sm:col-span-8">
+            <label for="uploadTagsInput" class="block text-xs font-bold text-slate-700 mb-1.5">الوسوم (افصل بينها بفاصلة)</label>
+            <input id="uploadTagsInput" type="text" placeholder="مثال: رسمي، شخصي، أرشيف 2026" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+          </div>
+          <div class="sm:col-span-4 flex items-center gap-2 pb-2">
+            <input id="uploadStarredCheckbox" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+            <label for="uploadStarredCheckbox" class="text-xs font-bold text-slate-700 cursor-pointer">إضافة إلى المفضلة</label>
+          </div>
+        </div>
+
+        <div>
+          <label for="uploadNotesInput" class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات سرية</label>
+          <textarea id="uploadNotesInput" rows="2" placeholder="أضف وصفاً أو ملاحظة خاصة بهذه الملفات..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition resize-y"></textarea>
+        </div>
+
+        <div id="uploadErrorBox" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button id="btnCancelUploadModal" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">إلغاء</button>
+          <button id="btnSubmitUpload" type="submit" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition cursor-pointer">تشفير وحفظ في الخزنة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة تعديل بيانات عنصر محفوظ                                        -->
+  <!-- ===================================================================== -->
+  <div
+    id="editItemModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editModalTitle"
+  >
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-vault-modal border border-slate-200 overflow-hidden animate-pop">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h2 id="editModalTitle" class="text-base sm:text-lg font-extrabold text-slate-900">تعديل بيانات العنصر</h2>
+        <button id="btnCloseEditModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editItemForm" class="p-6 space-y-4">
+        <input type="hidden" id="editItemId" />
+        <div>
+          <label for="editTitleInput" class="block text-xs font-bold text-slate-700 mb-1.5">العنوان <span class="text-rose-500">*</span></label>
+          <input id="editTitleInput" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editCategorySelect" class="block text-xs font-bold text-slate-700 mb-1.5">التصنيف</label>
+            <select id="editCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition cursor-pointer">
+              <option value="photo">الصور</option>
+              <option value="document">المستندات</option>
+              <option value="other">ملفات أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label for="editFolderInput" class="block text-xs font-bold text-slate-700 mb-1.5">المجلد</label>
+            <input id="editFolderInput" type="text" list="existingFoldersDatalist" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+          </div>
+        </div>
+        <div>
+          <label for="editTagsInput" class="block text-xs font-bold text-slate-700 mb-1.5">الوسوم (مفصولة بفاصلة)</label>
+          <input id="editTagsInput" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+        </div>
+        <div>
+          <label for="editNotesInput" class="block text-xs font-bold text-slate-700 mb-1.5">الملاحظات</label>
+          <textarea id="editNotesInput" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition resize-y"></textarea>
+        </div>
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" id="btnCancelEditModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- عارض الصور والمستندات والملفات (Lightbox & Previewer)               -->
+  <!-- ===================================================================== -->
+  <div
+    id="previewModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-vault-950/85 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="bg-vault-900 text-white w-full max-w-4xl rounded-3xl shadow-vault-modal border border-white/10 overflow-hidden animate-pop max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-vault-950/80 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="previewTitle" class="text-sm sm:text-base font-extrabold truncate">معاينة العنصر</h3>
+          <p id="previewMeta" class="text-xs text-slate-400 truncate tabular-nums mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnPreviewPrev" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white transition cursor-pointer" title="العنصر السابق">السابق</button>
+          <button id="btnPreviewNext" type="button" class="px-2.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/15 text-white transition cursor-pointer" title="العنصر التالي">التالي</button>
+          <button id="btnPreviewDownload" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>تنزيل</span>
+          </button>
+          <button id="btnClosePreviewModal" type="button" class="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer" aria-label="إغلاق المعاينة">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="previewContent" class="p-5 overflow-y-auto flex-1 flex items-center justify-center bg-vault-950/40 min-h-[260px]"></div>
+      <div id="previewNotesBar" class="px-5 py-3.5 bg-vault-900 border-t border-white/10 text-xs text-slate-300 hidden"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة الأمان                                                         -->
+  <!-- ===================================================================== -->
+  <div id="securityModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-vault-modal border border-slate-200 overflow-hidden animate-pop">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">الأمان، الرقم السري، والقفل التلقائي</h2>
+        <button id="btnCloseSecurityModal" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <label for="autoLockSelect" class="block text-xs font-extrabold text-slate-800">مدة القفل التلقائي عند عدم النشاط</label>
+          <select id="autoLockSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 focus:border-emerald-500 outline-none transition cursor-pointer">
+            <option value="0">يدوي فقط (عدم القفل تلقائياً)</option>
+            <option value="1">بعد دقيقة واحدة من الخمول</option>
+            <option value="5">بعد 5 دقائق من الخمول (موصى به)</option>
+            <option value="15">بعد 15 دقيقة من الخمول</option>
+          </select>
+        </div>
+
+        <form id="changePinForm" class="space-y-3.5 pt-2 border-t border-slate-100">
+          <h3 class="text-sm font-extrabold text-slate-900">تغيير الرقم السري وإعادة تشفير الخزنة</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">عند تغيير الرقم السري، سيتم فك تشفير جميع العناصر الحالية وإعادة تشفيرها فوراً بالمفتاح الجديد.</p>
+          <div>
+            <label for="newPinInput" class="block text-xs font-bold text-slate-700 mb-1">الرقم السري الجديد (4 أحرف/أرقام فأكثر)</label>
+            <input id="newPinInput" type="password" required placeholder="أدخل الرقم السري الجديد" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+          </div>
+          <div>
+            <label for="confirmNewPinInput" class="block text-xs font-bold text-slate-700 mb-1">تأكيد الرقم السري الجديد</label>
+            <input id="confirmNewPinInput" type="password" required placeholder="أعد كتابة الرقم السري الجديد" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 focus:bg-white focus:border-emerald-500 outline-none transition" />
+          </div>
+          <div id="changePinError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-700"></div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button type="button" id="btnCancelSecurityModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">إغلاق</button>
+            <button id="btnSubmitChangePin" type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-vault-900 hover:bg-vault-800 text-white transition cursor-pointer">تحديث الرقم السري</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- نافذة التأكيد المخصصة                                                -->
+  <!-- ===================================================================== -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-vault-950/65 backdrop-blur-xs" role="dialog" aria-modal="true">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-vault-modal border border-slate-200 p-6 animate-pop">
+      <h3 id="confirmDialogTitle" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h3>
+      <p id="confirmDialogMsg" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <div class="mt-6 flex items-center justify-end gap-2.5">
+        <button id="btnDialogCancel" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">إلغاء</button>
+        <button id="btnDialogConfirm" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white transition cursor-pointer">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastArea" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DB_NAME = 'SecureVaultDB_v1';
+      const DB_VERSION = 1;
+      const STORE_ITEMS = 'encrypted_items';
+      const META_STORAGE_KEY = 'secure_vault_meta_v1';
+      const PBKDF2_ITERATIONS = 180000;
+
+      const vaultState = {
+        unlocked: false,
+        cryptoKey: null,
+        kdfSalt: null,
+        items: [],
+        categoryTab: 'all',
+        starredOnly: false,
+        searchQuery: '',
+        folderFilter: 'all',
+        tagFilter: 'all',
+        sortBy: 'newest',
+        selectedFiles: [],
+        previewItemId: null,
+        previewObjectUrl: null,
+        pendingBackupBundle: null,
+        pendingBackupFileName: '',
+        idleTimer: null
+      };
+
+      let confirmCallback = null;
+      let memoryFallbackStore = [];
+
+      const el = {
+        lockScreen: document.getElementById('lockScreen'),
+        lockCard: document.getElementById('lockCard'),
+        lockTitle: document.getElementById('lockTitle'),
+        lockSubtitle: document.getElementById('lockSubtitle'),
+        setupPasscodeForm: document.getElementById('setupPasscodeForm'),
+        setupPinInput: document.getElementById('setupPinInput'),
+        setupPinConfirmInput: document.getElementById('setupPinConfirmInput'),
+        setupError: document.getElementById('setupError'),
+        btnSetupImportBackup: document.getElementById('btnSetupImportBackup'),
+        unlockForm: document.getElementById('unlockForm'),
+        unlockPinInput: document.getElementById('unlockPinInput'),
+        unlockError: document.getElementById('unlockError'),
+        btnLockImportBackup: document.getElementById('btnLockImportBackup'),
+        btnResetVaultOption: document.getElementById('btnResetVaultOption'),
+
+        importBackupFileInput: document.getElementById('importBackupFileInput'),
+        importBackupModal: document.getElementById('importBackupModal'),
+        importBackupFileMeta: document.getElementById('importBackupFileMeta'),
+        btnCloseImportBackupModal: document.getElementById('btnCloseImportBackupModal'),
+        btnCancelImportBackupModal: document.getElementById('btnCancelImportBackupModal'),
+        importBackupForm: document.getElementById('importBackupForm'),
+        backupPinInput: document.getElementById('backupPinInput'),
+        importModeBox: document.getElementById('importModeBox'),
+        importBackupError: document.getElementById('importBackupError'),
+        btnSubmitImportBackup: document.getElementById('btnSubmitImportBackup'),
+
+        vaultApp: document.getElementById('vaultApp'),
+        btnOpenSecurityModal: document.getElementById('btnOpenSecurityModal'),
+        btnExportBackup: document.getElementById('btnExportBackup'),
+        btnTriggerImportBackup: document.getElementById('btnTriggerImportBackup'),
+        btnOpenUploadModal: document.getElementById('btnOpenUploadModal'),
+        btnLockVaultNow: document.getElementById('btnLockVaultNow'),
+
+        statCountAll: document.getElementById('statCountAll'),
+        statStarredText: document.getElementById('statStarredText'),
+        statCountPhotos: document.getElementById('statCountPhotos'),
+        statCountDocsOther: document.getElementById('statCountDocsOther'),
+        statDocsOtherBreakdown: document.getElementById('statDocsOtherBreakdown'),
+        statStorageSize: document.getElementById('statStorageSize'),
+        storageProgressBar: document.getElementById('storageProgressBar'),
+
+        quickDropzone: document.getElementById('quickDropzone'),
+        btnQuickChooseFiles: document.getElementById('btnQuickChooseFiles'),
+
+        categoryTabs: document.querySelectorAll('.category-tab'),
+        tabAllNum: document.getElementById('tabAllNum'),
+        tabPhotoNum: document.getElementById('tabPhotoNum'),
+        tabDocNum: document.getElementById('tabDocNum'),
+        tabOtherNum: document.getElementById('tabOtherNum'),
+        btnFilterStarred: document.getElementById('btnFilterStarred'),
+        btnClearFilters: document.getElementById('btnClearFilters'),
+        searchVaultInput: document.getElementById('searchVaultInput'),
+        folderFilterSelect: document.getElementById('folderFilterSelect'),
+        tagFilterSelect: document.getElementById('tagFilterSelect'),
+        sortVaultSelect: document.getElementById('sortVaultSelect'),
+        vaultResultsText: document.getElementById('vaultResultsText'),
+        autoLockStatusText: document.getElementById('autoLockStatusText'),
+
+        vaultGrid: document.getElementById('vaultGrid'),
+        vaultEmptyState: document.getElementById('vaultEmptyState'),
+        emptyTitle: document.getElementById('emptyTitle'),
+        emptyDesc: document.getElementById('emptyDesc'),
+        btnEmptyUpload: document.getElementById('btnEmptyUpload'),
+        btnEmptyCreateSample: document.getElementById('btnEmptyCreateSample'),
+
+        uploadModal: document.getElementById('uploadModal'),
+        btnCloseUploadModal: document.getElementById('btnCloseUploadModal'),
+        btnCancelUploadModal: document.getElementById('btnCancelUploadModal'),
+        uploadForm: document.getElementById('uploadForm'),
+        modalDropArea: document.getElementById('modalDropArea'),
+        filePickerInput: document.getElementById('filePickerInput'),
+        selectedFilesList: document.getElementById('selectedFilesList'),
+        compressImagesCheckbox: document.getElementById('compressImagesCheckbox'),
+        uploadTitleInput: document.getElementById('uploadTitleInput'),
+        uploadFolderInput: document.getElementById('uploadFolderInput'),
+        existingFoldersDatalist: document.getElementById('existingFoldersDatalist'),
+        uploadTagsInput: document.getElementById('uploadTagsInput'),
+        uploadStarredCheckbox: document.getElementById('uploadStarredCheckbox'),
+        uploadNotesInput: document.getElementById('uploadNotesInput'),
+        uploadErrorBox: document.getElementById('uploadErrorBox'),
+        btnSubmitUpload: document.getElementById('btnSubmitUpload'),
+
+        editItemModal: document.getElementById('editItemModal'),
+        btnCloseEditModal: document.getElementById('btnCloseEditModal'),
+        btnCancelEditModal: document.getElementById('btnCancelEditModal'),
+        editItemForm: document.getElementById('editItemForm'),
+        editItemId: document.getElementById('editItemId'),
+        editTitleInput: document.getElementById('editTitleInput'),
+        editCategorySelect: document.getElementById('editCategorySelect'),
+        editFolderInput: document.getElementById('editFolderInput'),
+        editTagsInput: document.getElementById('editTagsInput'),
+        editNotesInput: document.getElementById('editNotesInput'),
+
+        previewModal: document.getElementById('previewModal'),
+        previewTitle: document.getElementById('previewTitle'),
+        previewMeta: document.getElementById('previewMeta'),
+        btnPreviewPrev: document.getElementById('btnPreviewPrev'),
+        btnPreviewNext: document.getElementById('btnPreviewNext'),
+        btnPreviewDownload: document.getElementById('btnPreviewDownload'),
+        btnClosePreviewModal: document.getElementById('btnClosePreviewModal'),
+        previewContent: document.getElementById('previewContent'),
+        previewNotesBar: document.getElementById('previewNotesBar'),
+
+        securityModal: document.getElementById('securityModal'),
+        btnCloseSecurityModal: document.getElementById('btnCloseSecurityModal'),
+        btnCancelSecurityModal: document.getElementById('btnCancelSecurityModal'),
+        autoLockSelect: document.getElementById('autoLockSelect'),
+        changePinForm: document.getElementById('changePinForm'),
+        newPinInput: document.getElementById('newPinInput'),
+        confirmNewPinInput: document.getElementById('confirmNewPinInput'),
+        changePinError: document.getElementById('changePinError'),
+        btnSubmitChangePin: document.getElementById('btnSubmitChangePin'),
+
+        confirmDialogModal: document.getElementById('confirmDialogModal'),
+        confirmDialogTitle: document.getElementById('confirmDialogTitle'),
+        confirmDialogMsg: document.getElementById('confirmDialogMsg'),
+        btnDialogCancel: document.getElementById('btnDialogCancel'),
+        btnDialogConfirm: document.getElementById('btnDialogConfirm'),
+
+        toastArea: document.getElementById('toastArea')
+      };
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, type = 'success') {
+        const palette = {
+          success: 'bg-vault-900 text-white border-emerald-500/40',
+          error: 'bg-rose-600 text-white border-rose-400',
+          info: 'bg-vault-800 text-white border-amber-400/40'
+        };
+        const div = document.createElement('div');
+        div.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-bold animate-pop ${palette[type] || palette.info}`;
+        div.textContent = message;
+        el.toastArea.appendChild(div);
+        setTimeout(() => {
+          div.style.opacity = '0';
+          div.style.transform = 'translateY(8px)';
+          div.style.transition = 'all 0.25s ease';
+          setTimeout(() => div.remove(), 260);
+        }, 3100);
+      }
+
+      function formatBytes(bytes) {
+        const n = Number(bytes || 0);
+        if (n <= 0) return '0 بايت';
+        const units = ['بايت', 'ك.ب', 'م.ب', 'ج.ب'];
+        const i = Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
+        const val = n / Math.pow(1024, i);
+        return `${val < 10 && i > 0 ? val.toFixed(1) : Math.round(val)} ${units[i]}`;
+      }
+
+      function formatDateAr(isoOrTs) {
+        try {
+          const d = new Date(isoOrTs);
+          if (isNaN(d.getTime())) return '';
+          return d.toLocaleDateString('ar-EG', { year: 'numeric', month: 'short', day: 'numeric' });
+        } catch {
+          return '';
+        }
+      }
+
+      function bytesToBase64(uint8) {
+        let binary = '';
+        const chunkSize = 0x8000;
+        for (let i = 0; i < uint8.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(null, uint8.subarray(i, i + chunkSize));
+        }
+        return btoa(binary);
+      }
+
+      function base64ToBytes(b64) {
+        const binary = atob(b64);
+        const out = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+        return out;
+      }
+
+      function revokePreviewUrl() {
+        if (vaultState.previewObjectUrl) {
+          try { URL.revokeObjectURL(vaultState.previewObjectUrl); } catch {}
+          vaultState.previewObjectUrl = null;
+        }
+      }
+
+      function getVaultMeta() {
+        try {
+          const raw = localStorage.getItem(META_STORAGE_KEY);
+          if (!raw) return { initialized: false, saltB64: null, verifierCipherB64: null, verifierIvB64: null, autoLockMinutes: 5 };
+          const parsed = JSON.parse(raw);
+          return {
+            initialized: Boolean(parsed.initialized && parsed.saltB64 && parsed.verifierCipherB64 && parsed.verifierIvB64),
+            saltB64: parsed.saltB64 || null,
+            verifierCipherB64: parsed.verifierCipherB64 || null,
+            verifierIvB64: parsed.verifierIvB64 || null,
+            autoLockMinutes: typeof parsed.autoLockMinutes === 'number' ? parsed.autoLockMinutes : 5
+          };
+        } catch {
+          return { initialized: false, saltB64: null, verifierCipherB64: null, verifierIvB64: null, autoLockMinutes: 5 };
+        }
+      }
+
+      function saveVaultMeta(meta) {
+        localStorage.setItem(META_STORAGE_KEY, JSON.stringify(meta));
+      }
+
+      async function deriveAesKey(passcode, saltBytes, iterations = PBKDF2_ITERATIONS) {
+        const enc = new TextEncoder();
+        const keyMaterial = await window.crypto.subtle.importKey('raw', enc.encode(passcode), 'PBKDF2', false, ['deriveKey']);
+        return window.crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['encrypt', 'decrypt']
+        );
+      }
+
+      async function encryptBytesWithKey(key, plainBytes) {
+        const iv = window.crypto.getRandomValues(new Uint8Array(12));
+        const cipherBuffer = await window.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plainBytes);
+        return { ivB64: bytesToBase64(iv), cipherB64: bytesToBase64(new Uint8Array(cipherBuffer)) };
+      }
+
+      async function decryptBytesWithKey(key, cipherB64, ivB64) {
+        const iv = base64ToBytes(ivB64);
+        const cipherBytes = base64ToBytes(cipherB64);
+        const plainBuffer = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+        return new Uint8Array(plainBuffer);
+      }
+
+      async function encryptJsonPayload(key, obj) {
+        return encryptBytesWithKey(key, new TextEncoder().encode(JSON.stringify(obj)));
+      }
+
+      async function decryptJsonPayload(key, cipherB64, ivB64) {
+        const plainBytes = await decryptBytesWithKey(key, cipherB64, ivB64);
+        return JSON.parse(new TextDecoder().decode(plainBytes));
+      }
+
+      function openVaultDatabase() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(STORE_ITEMS)) db.createObjectStore(STORE_ITEMS, { keyPath: 'id' });
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        });
+      }
+
+      async function putEncryptedRecordToDb(record) {
+        const db = await openVaultDatabase();
+        if (!db) {
+          const idx = memoryFallbackStore.findIndex(r => r.id === record.id);
+          if (idx >= 0) memoryFallbackStore[idx] = record;
+          else memoryFallbackStore.push(record);
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_ITEMS, 'readwrite');
+          tx.objectStore(STORE_ITEMS).put(record);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function getAllEncryptedRecordsFromDb() {
+        const db = await openVaultDatabase();
+        if (!db) return [...memoryFallbackStore];
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_ITEMS, 'readonly');
+          const req = tx.objectStore(STORE_ITEMS).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function deleteEncryptedRecordFromDb(id) {
+        const db = await openVaultDatabase();
+        if (!db) {
+          memoryFallbackStore = memoryFallbackStore.filter(r => r.id !== id);
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_ITEMS, 'readwrite');
+          tx.objectStore(STORE_ITEMS).delete(id);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      async function clearAllEncryptedRecordsFromDb() {
+        const db = await openVaultDatabase();
+        if (!db) {
+          memoryFallbackStore = [];
+          return;
+        }
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_ITEMS, 'readwrite');
+          tx.objectStore(STORE_ITEMS).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      }
+
+      function classifyFile(file) {
+        const mime = (file.type || '').toLowerCase();
+        const name = (file.name || '').toLowerCase();
+        if (mime.startsWith('image/') || /\.(jpg|jpeg|png|webp|gif)$/i.test(name)) return 'photo';
+        if (mime === 'application/pdf' || mime.startsWith('text/') || /\.(pdf|doc|docx|txt|md|csv|xlsx|xls)$/i.test(name)) return 'document';
+        return 'other';
+      }
+
+      function isTextPreviewable(mimeType, fileName) {
+        const m = (mimeType || '').toLowerCase();
+        const n = (fileName || '').toLowerCase();
+        return m.startsWith('text/') || m === 'application/json' || /\.(txt|md|csv|json|log)$/i.test(n);
+      }
+
+      async function compressImageFile(file, maxDim = 1600, quality = 0.84) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const url = URL.createObjectURL(file);
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+            if (width <= maxDim && height <= maxDim && file.size < 650 * 1024) {
+              resolve({ blob: file, mimeType: file.type || 'image/jpeg', size: file.size });
+              return;
+            }
+            if (width > height && width > maxDim) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else if (height >= width && height > maxDim) {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve({ blob: file, mimeType: file.type || 'image/jpeg', size: file.size });
+            ctx.drawImage(img, 0, 0, width, height);
+            const targetMime = file.type === 'image/gif'
+              ? 'image/png'
+              : (['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ? file.type : 'image/jpeg');
+            canvas.toBlob((blob) => {
+              if (!blob || blob.size >= file.size) resolve({ blob: file, mimeType: file.type || 'image/jpeg', size: file.size });
+              else resolve({ blob, mimeType: targetMime, size: blob.size });
+            }, targetMime, targetMime === 'image/png' ? undefined : quality);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            resolve({ blob: file, mimeType: file.type || 'image/jpeg', size: file.size });
+          };
+          img.src = url;
+        });
+      }
+
+      function syncLockScreenMode() {
+        const meta = getVaultMeta();
+        el.setupError.classList.add('hidden');
+        el.unlockError.classList.add('hidden');
+
+        if (!meta.initialized) {
+          el.lockTitle.textContent = 'إعداد الرقم السري للخزنة';
+          el.lockSubtitle.textContent = 'مرحباً بك! أنشئ رقماً سرياً أو كلمة مرور لتشفير وحماية صورك وملفاتك ومستنداتك.';
+          el.setupPasscodeForm.classList.remove('hidden');
+          el.unlockForm.classList.add('hidden');
+          setTimeout(() => el.setupPinInput.focus(), 60);
+        } else {
+          el.lockTitle.textContent = 'الخزنة مقفلة';
+          el.lockSubtitle.textContent = 'أدخل الرقم السري لفتح الخزنة وفك تشفير البيانات المحفوظة.';
+          el.setupPasscodeForm.classList.add('hidden');
+          el.unlockForm.classList.remove('hidden');
+          el.unlockPinInput.value = '';
+          setTimeout(() => el.unlockPinInput.focus(), 60);
+        }
+      }
+
+      async function handleSetupPasscode(e) {
+        e.preventDefault();
+        const pin = el.setupPinInput.value;
+        const confirmPin = el.setupPinConfirmInput.value;
+        if (!pin || pin.trim().length < 4) {
+          el.setupError.textContent = 'يجب أن يتكون الرقم السري أو كلمة المرور من 4 أحرف/أرقام على الأقل.';
+          el.setupError.classList.remove('hidden');
+          return;
+        }
+        if (pin !== confirmPin) {
+          el.setupError.textContent = 'الرقم السري وتأكيده غير متطابقين.';
+          el.setupError.classList.remove('hidden');
+          return;
+        }
+
+        const salt = window.crypto.getRandomValues(new Uint8Array(16));
+        const key = await deriveAesKey(pin, salt);
+        const verifier = await encryptJsonPayload(key, { ok: true, app: 'SecureVault', createdAt: Date.now() });
+        const prevMeta = getVaultMeta();
+        saveVaultMeta({
+          initialized: true,
+          saltB64: bytesToBase64(salt),
+          verifierCipherB64: verifier.cipherB64,
+          verifierIvB64: verifier.ivB64,
+          autoLockMinutes: prevMeta.autoLockMinutes
+        });
+
+        vaultState.cryptoKey = key;
+        vaultState.kdfSalt = salt;
+        vaultState.items = [];
+        vaultState.unlocked = true;
+
+        el.setupPinInput.value = '';
+        el.setupPinConfirmInput.value = '';
+        enterUnlockedVault();
+        showToast('تم تفعيل الخزنة وتعيين الرقم السري بنجاح');
+      }
+
+      async function handleUnlockVault(e) {
+        e.preventDefault();
+        const pin = el.unlockPinInput.value;
+        if (!pin) {
+          el.unlockError.textContent = 'يرجى إدخال الرقم السري.';
+          el.unlockError.classList.remove('hidden');
+          return;
+        }
+        const meta = getVaultMeta();
+        if (!meta.initialized) return syncLockScreenMode();
+
+        try {
+          const salt = base64ToBytes(meta.saltB64);
+          const key = await deriveAesKey(pin, salt);
+          const verifierData = await decryptJsonPayload(key, meta.verifierCipherB64, meta.verifierIvB64);
+          if (!verifierData || verifierData.ok !== true) throw new Error('Invalid passcode');
+
+          vaultState.cryptoKey = key;
+          vaultState.kdfSalt = salt;
+          vaultState.unlocked = true;
+          el.unlockPinInput.value = '';
+
+          await loadAndDecryptAllItems();
+          enterUnlockedVault();
+          showToast('تم فتح الخزنة بنجاح');
+        } catch {
+          el.unlockError.textContent = 'الرقم السري غير صحيح. يرجى المحاولة مرة أخرى.';
+          el.unlockError.classList.remove('hidden');
+          el.lockCard.classList.remove('animate-shake');
+          void el.lockCard.offsetWidth;
+          el.lockCard.classList.add('animate-shake');
+        }
+      }
+
+      function enterUnlockedVault() {
+        el.lockScreen.classList.add('hidden');
+        el.vaultApp.classList.remove('hidden');
+        updateAutoLockLabel();
+        resetIdleTimer();
+        renderVault();
+      }
+
+      function lockVaultNow() {
+        revokePreviewUrl();
+        vaultState.unlocked = false;
+        vaultState.cryptoKey = null;
+        vaultState.kdfSalt = null;
+        vaultState.items = [];
+        vaultState.selectedFiles = [];
+        if (vaultState.idleTimer) {
+          clearTimeout(vaultState.idleTimer);
+          vaultState.idleTimer = null;
+        }
+        [el.uploadModal, el.editItemModal, el.previewModal, el.securityModal, el.confirmDialogModal].forEach(m => {
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+        el.vaultApp.classList.add('hidden');
+        el.lockScreen.classList.remove('hidden');
+        syncLockScreenMode();
+      }
+
+      function updateAutoLockLabel() {
+        const mins = getVaultMeta().autoLockMinutes;
+        if (!mins || mins <= 0) el.autoLockStatusText.textContent = 'القفل التلقائي: يدوي فقط';
+        else if (mins === 1) el.autoLockStatusText.textContent = 'القفل التلقائي: بعد دقيقة واحدة من الخمول';
+        else el.autoLockStatusText.textContent = `القفل التلقائي: بعد ${mins} دقائق من الخمول`;
+      }
+
+      function resetIdleTimer() {
+        if (!vaultState.unlocked) return;
+        if (vaultState.idleTimer) clearTimeout(vaultState.idleTimer);
+        const mins = getVaultMeta().autoLockMinutes;
+        if (mins > 0) {
+          vaultState.idleTimer = setTimeout(() => {
+            if (vaultState.unlocked) {
+              lockVaultNow();
+              showToast('تم قفل الخزنة تلقائياً بسبب عدم النشاط', 'info');
+            }
+          }, mins * 60 * 1000);
+        }
+      }
+
+      async function saveDecryptedItemToVault(itemObj) {
+        if (!vaultState.cryptoKey) throw new Error('Vault locked');
+        const { dataB64, ...metadata } = itemObj;
+        const encMeta = await encryptJsonPayload(vaultState.cryptoKey, metadata);
+        const encBlob = await encryptBytesWithKey(vaultState.cryptoKey, base64ToBytes(dataB64 || ''));
+        await putEncryptedRecordToDb({
+          id: itemObj.id,
+          updatedAt: Date.now(),
+          encMetaCipherB64: encMeta.cipherB64,
+          encMetaIvB64: encMeta.ivB64,
+          encDataCipherB64: encBlob.cipherB64,
+          encDataIvB64: encBlob.ivB64
+        });
+      }
+
+      async function loadAndDecryptAllItems() {
+        if (!vaultState.cryptoKey) return;
+        const rawRecords = await getAllEncryptedRecordsFromDb();
+        const decryptedList = [];
+        for (const rec of rawRecords) {
+          try {
+            const meta = await decryptJsonPayload(vaultState.cryptoKey, rec.encMetaCipherB64, rec.encMetaIvB64);
+            const plainBytes = await decryptBytesWithKey(vaultState.cryptoKey, rec.encDataCipherB64, rec.encDataIvB64);
+            decryptedList.push({ ...meta, id: rec.id, dataB64: bytesToBase64(plainBytes) });
+          } catch (err) {
+            console.warn('تعذر فك تشفير أحد السجلات:', rec.id, err);
+          }
+        }
+        vaultState.items = decryptedList;
+      }
+
+      function openUploadModal(initialFiles = []) {
+        el.uploadErrorBox.classList.add('hidden');
+        el.uploadForm.reset();
+        el.compressImagesCheckbox.checked = true;
+        vaultState.selectedFiles = Array.from(initialFiles || []);
+        populateFolderDatalist();
+        renderSelectedFilesList();
+        el.uploadModal.classList.remove('hidden');
+        el.uploadModal.classList.add('flex');
+      }
+
+      function closeUploadModal() {
+        el.uploadModal.classList.add('hidden');
+        el.uploadModal.classList.remove('flex');
+        vaultState.selectedFiles = [];
+        el.selectedFilesList.innerHTML = '';
+      }
+
+      function renderSelectedFilesList() {
+        if (!vaultState.selectedFiles.length) {
+          el.selectedFilesList.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">لم يتم اختيار أي ملفات بعد</p>`;
+          return;
+        }
+        el.selectedFilesList.innerHTML = vaultState.selectedFiles.map((file, index) => {
+          const cat = classifyFile(file);
+          const catLabel = cat === 'photo' ? 'صورة' : cat === 'document' ? 'مستند' : 'ملف آخر';
+          return `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-100 text-xs">
+              <div class="min-w-0 flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md font-bold bg-white text-slate-700 border border-slate-200 shrink-0">${catLabel}</span>
+                <span class="font-bold text-slate-800 truncate">${escapeHtml(file.name)}</span>
+                <span class="text-slate-500 tabular-nums shrink-0">(${formatBytes(file.size)})</span>
+              </div>
+              <button type="button" data-remove-selected="${index}" class="text-rose-600 hover:text-rose-800 font-bold px-1.5 cursor-pointer" title="إزالة الملف">✕</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function handleUploadSubmit(e) {
+        e.preventDefault();
+        if (!vaultState.selectedFiles.length) {
+          el.uploadErrorBox.textContent = 'يرجى اختيار ملف واحد أو أكثر لحفظه في الخزنة.';
+          el.uploadErrorBox.classList.remove('hidden');
+          return;
+        }
+        el.uploadErrorBox.classList.add('hidden');
+        el.btnSubmitUpload.disabled = true;
+        el.btnSubmitUpload.textContent = 'جاري التشفير والحفظ...';
+
+        try {
+          const customTitle = el.uploadTitleInput.value.trim();
+          const folder = el.uploadFolderInput.value.trim() || 'عام';
+          const notes = el.uploadNotesInput.value.trim();
+          const starred = Boolean(el.uploadStarredCheckbox.checked);
+          const shouldCompress = Boolean(el.compressImagesCheckbox.checked);
+          const tags = Array.from(new Set(el.uploadTagsInput.value.split(/[,،]/).map(t => t.trim()).filter(Boolean)));
+
+          let addedCount = 0;
+          for (const file of vaultState.selectedFiles) {
+            const category = classifyFile(file);
+            let finalBytes, finalMime = file.type || 'application/octet-stream', finalSize = file.size;
+
+            if (category === 'photo' && shouldCompress) {
+              const compressed = await compressImageFile(file);
+              finalBytes = new Uint8Array(await compressed.blob.arrayBuffer());
+              finalMime = compressed.mimeType;
+              finalSize = finalBytes.length;
+            } else {
+              finalBytes = new Uint8Array(await file.arrayBuffer());
+              finalSize = finalBytes.length;
+            }
+
+            const baseName = file.name.replace(/\.[^/.]+$/, '');
+            const title = vaultState.selectedFiles.length === 1 && customTitle
+              ? customTitle
+              : (customTitle ? `${customTitle} - ${baseName}` : (baseName || file.name));
+
+            const itemObj = {
+              id: `vitem-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+              title,
+              fileName: file.name,
+              mimeType: finalMime,
+              category,
+              folder,
+              tags,
+              notes,
+              starred,
+              size: finalSize,
+              createdAt: Date.now(),
+              dataB64: bytesToBase64(finalBytes)
+            };
+
+            await saveDecryptedItemToVault(itemObj);
+            vaultState.items.unshift(itemObj);
+            addedCount++;
+          }
+
+          closeUploadModal();
+          renderVault();
+          showToast(`تم تشفير وحفظ ${addedCount} ${addedCount === 1 ? 'عنصر' : 'عناصر'} في الخزنة`);
+        } catch {
+          el.uploadErrorBox.textContent = 'حدث خطأ أثناء معالجة أو تشفير الملفات.';
+          el.uploadErrorBox.classList.remove('hidden');
+        } finally {
+          el.btnSubmitUpload.disabled = false;
+          el.btnSubmitUpload.textContent = 'تشفير وحفظ في الخزنة';
+        }
+      }
+
+      function openEditModal(id) {
+        const item = vaultState.items.find(i => i.id === id);
+        if (!item) return;
+        populateFolderDatalist();
+        el.editItemId.value = item.id;
+        el.editTitleInput.value = item.title;
+        el.editCategorySelect.value = item.category;
+        el.editFolderInput.value = item.folder || 'عام';
+        el.editTagsInput.value = (item.tags || []).join('، ');
+        el.editNotesInput.value = item.notes || '';
+        el.editItemModal.classList.remove('hidden');
+        el.editItemModal.classList.add('flex');
+      }
+
+      function closeEditModal() {
+        el.editItemModal.classList.add('hidden');
+        el.editItemModal.classList.remove('flex');
+      }
+
+      async function handleEditSubmit(e) {
+        e.preventDefault();
+        const item = vaultState.items.find(i => i.id === el.editItemId.value);
+        if (!item) return;
+        const title = el.editTitleInput.value.trim();
+        if (!title) return;
+
+        item.title = title;
+        item.category = el.editCategorySelect.value;
+        item.folder = el.editFolderInput.value.trim() || 'عام';
+        item.notes = el.editNotesInput.value.trim();
+        item.tags = Array.from(new Set(el.editTagsInput.value.split(/[,،]/).map(t => t.trim()).filter(Boolean)));
+
+        await saveDecryptedItemToVault(item);
+        closeEditModal();
+        renderVault();
+        showToast('تم تحديث بيانات العنصر وتشفيره');
+      }
+
+      async function toggleItemStar(id) {
+        const item = vaultState.items.find(i => i.id === id);
+        if (!item) return;
+        item.starred = !item.starred;
+        await saveDecryptedItemToVault(item);
+        renderVault();
+        showToast(item.starred ? 'تمت الإضافة إلى المفضلة' : 'تمت الإزالة من المفضلة');
+      }
+
+      function askConfirm({ title, message, confirmText, onConfirm }) {
+        el.confirmDialogTitle.textContent = title;
+        el.confirmDialogMsg.textContent = message;
+        el.btnDialogConfirm.textContent = confirmText || 'تأكيد';
+        confirmCallback = onConfirm;
+        el.confirmDialogModal.classList.remove('hidden');
+        el.confirmDialogModal.classList.add('flex');
+      }
+
+      function closeConfirmDialog() {
+        el.confirmDialogModal.classList.add('hidden');
+        el.confirmDialogModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function requestDeleteItem(id) {
+        const item = vaultState.items.find(i => i.id === id);
+        if (!item) return;
+        askConfirm({
+          title: 'حذف العنصر من الخزنة',
+          message: `هل أنت متأكد من حذف «${item.title}» (${item.fileName}) نهائياً؟`,
+          confirmText: 'حذف نهائي',
+          onConfirm: async () => {
+            await deleteEncryptedRecordFromDb(id);
+            vaultState.items = vaultState.items.filter(i => i.id !== id);
+            renderVault();
+            showToast('تم حذف العنصر من الخزنة', 'info');
+          }
+        });
+      }
+
+      function downloadItemFile(item) {
+        try {
+          const blob = new Blob([base64ToBytes(item.dataB64 || '')], { type: item.mimeType || 'application/octet-stream' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = item.fileName || item.title || 'file';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`تم تنزيل «${item.fileName}»`);
+        } catch {
+          showToast('تعذر تنزيل الملف', 'error');
+        }
+      }
+
+      function openPreviewModal(id) {
+        const filtered = getFilteredVaultItems();
+        const idx = filtered.findIndex(i => i.id === id);
+        const item = idx >= 0 ? filtered[idx] : vaultState.items.find(i => i.id === id);
+        if (!item) return;
+
+        revokePreviewUrl();
+        vaultState.previewItemId = item.id;
+        el.previewTitle.textContent = item.title;
+        el.previewMeta.textContent = `${item.fileName} • ${formatBytes(item.size)} • ${formatDateAr(item.createdAt)}`;
+
+        el.btnPreviewPrev.disabled = idx <= 0;
+        el.btnPreviewNext.disabled = idx < 0 || idx >= filtered.length - 1;
+        el.btnPreviewPrev.classList.toggle('opacity-40', el.btnPreviewPrev.disabled);
+        el.btnPreviewNext.classList.toggle('opacity-40', el.btnPreviewNext.disabled);
+
+        if (item.notes) {
+          el.previewNotesBar.textContent = `ملاحظات: ${item.notes}`;
+          el.previewNotesBar.classList.remove('hidden');
+        } else {
+          el.previewNotesBar.classList.add('hidden');
+        }
+
+        const bytes = base64ToBytes(item.dataB64 || '');
+        if (item.category === 'photo') {
+          const blob = new Blob([bytes], { type: item.mimeType || 'image/jpeg' });
+          const url = URL.createObjectURL(blob);
+          vaultState.previewObjectUrl = url;
+          el.previewContent.innerHTML = `<img src="${url}" alt="${escapeHtml(item.title)}" class="max-h-[62vh] max-w-full rounded-2xl object-contain shadow-lg" />`;
+        } else if (item.mimeType === 'application/pdf' || /\.pdf$/i.test(item.fileName || '')) {
+          const blob = new Blob([bytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          vaultState.previewObjectUrl = url;
+          el.previewContent.innerHTML = `<iframe src="${url}" title="${escapeHtml(item.title)}" class="w-full h-[62vh] rounded-2xl bg-white"></iframe>`;
+        } else if (isTextPreviewable(item.mimeType, item.fileName)) {
+          const textContent = new TextDecoder('utf-8').decode(bytes);
+          el.previewContent.innerHTML = `<pre class="w-full max-h-[60vh] overflow-auto p-4 rounded-2xl bg-vault-950 text-slate-100 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap text-right font-mono">${escapeHtml(textContent.slice(0, 50000))}</pre>`;
+        } else {
+          el.previewContent.innerHTML = `
+            <div class="text-center py-8 px-4 max-w-md space-y-3">
+              <div class="w-16 h-16 rounded-2xl bg-white/10 text-emerald-400 flex items-center justify-center mx-auto">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-white">${escapeHtml(item.fileName)}</p>
+              <p class="text-xs text-slate-400">هذا النوع من الملفات محفوظ ومشفّر بأمان داخل الخزنة. يمكنك تنزيله مباشرة لفتحه بالتطبيق المناسب على جهازك.</p>
+            </div>
+          `;
+        }
+
+        el.previewModal.classList.remove('hidden');
+        el.previewModal.classList.add('flex');
+      }
+
+      function stepPreview(delta) {
+        if (!vaultState.previewItemId) return;
+        const filtered = getFilteredVaultItems();
+        const idx = filtered.findIndex(i => i.id === vaultState.previewItemId);
+        const next = filtered[idx + delta];
+        if (next) openPreviewModal(next.id);
+      }
+
+      function closePreviewModal() {
+        revokePreviewUrl();
+        el.previewModal.classList.add('hidden');
+        el.previewModal.classList.remove('flex');
+        el.previewContent.innerHTML = '';
+        vaultState.previewItemId = null;
+      }
+
+      async function createWelcomeEncryptedNote() {
+        const welcomeText = [
+          'مرحباً بك في خزنة الصور والملفات والمستندات برقم سري.',
+          '• يتم تشفير جميع الملفات والملاحظات في متصفحك قبل حفظها.',
+          '• يمكنك تصدير نسخة احتياطية مشفرة (.vault) وحفظها في مكان آمن.',
+          '• استخدم زر "قفل الخزنة الآن" أو القفل التلقائي لحماية خصوصيتك.'
+        ].join('\n');
+        const bytes = new TextEncoder().encode(welcomeText);
+        const item = {
+          id: `vitem-${Date.now()}-welcome`,
+          title: 'دليل البدء السريع في الخزنة',
+          fileName: 'دليل-الخزنة.txt',
+          mimeType: 'text/plain;charset=utf-8',
+          category: 'document',
+          folder: 'إرشادات',
+          tags: ['إرشادات', 'أمان'],
+          notes: 'مذكرة ترحيبية مشفرة توضح مزايا الخزنة.',
+          starred: true,
+          size: bytes.length,
+          createdAt: Date.now(),
+          dataB64: bytesToBase64(bytes)
+        };
+        await saveDecryptedItemToVault(item);
+        vaultState.items.unshift(item);
+        renderVault();
+        showToast('تم إنشاء مذكرة ترحيبية مشفّرة');
+      }
+
+      async function exportEncryptedBackup() {
+        if (!vaultState.unlocked || !vaultState.cryptoKey) return;
+        try {
+          const meta = getVaultMeta();
+          const encryptedPayload = await encryptJsonPayload(vaultState.cryptoKey, {
+            exportedAt: new Date().toISOString(),
+            items: vaultState.items
+          });
+          const backupBundle = {
+            format: 'SecureVaultBackup_v1',
+            kdf: 'PBKDF2-SHA256',
+            iterations: PBKDF2_ITERATIONS,
+            saltB64: meta.saltB64,
+            ivB64: encryptedPayload.ivB64,
+            cipherB64: encryptedPayload.cipherB64
+          };
+          const blob = new Blob([JSON.stringify(backupBundle, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `vault-backup-${new Date().toISOString().slice(0, 10)}.vault`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('تم تصدير النسخة الاحتياطية المشفرة بنجاح');
+        } catch {
+          showToast('تعذر تصدير النسخة الاحتياطية', 'error');
+        }
+      }
+
+      async function handleImportBackupFileSelected(e) {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+
+        try {
+          const bundle = JSON.parse(await file.text());
+          if (!bundle || !bundle.saltB64 || !bundle.ivB64 || !bundle.cipherB64) {
+            return showToast('ملف النسخة الاحتياطية غير صالح أو تالف', 'error');
+          }
+
+          vaultState.pendingBackupBundle = bundle;
+          vaultState.pendingBackupFileName = file.name;
+          el.importBackupFileMeta.textContent = `${file.name} • ${formatBytes(file.size)}`;
+          el.backupPinInput.value = '';
+          el.importBackupError.classList.add('hidden');
+          el.importModeBox.classList.toggle('hidden', !vaultState.unlocked);
+
+          el.importBackupModal.classList.remove('hidden');
+          el.importBackupModal.classList.add('flex');
+          setTimeout(() => el.backupPinInput.focus(), 60);
+        } catch {
+          showToast('تعذر قراءة ملف النسخة الاحتياطية', 'error');
+        }
+      }
+
+      function closeImportBackupModal() {
+        el.importBackupModal.classList.add('hidden');
+        el.importBackupModal.classList.remove('flex');
+        vaultState.pendingBackupBundle = null;
+        vaultState.pendingBackupFileName = '';
+        el.backupPinInput.value = '';
+      }
+
+      async function handleImportBackupSubmit(e) {
+        e.preventDefault();
+        const bundle = vaultState.pendingBackupBundle;
+        const pin = el.backupPinInput.value;
+        if (!bundle || !pin) return;
+
+        el.importBackupError.classList.add('hidden');
+        el.btnSubmitImportBackup.disabled = true;
+        el.btnSubmitImportBackup.textContent = 'جاري فك التشفير...';
+
+        try {
+          const saltBytes = base64ToBytes(bundle.saltB64);
+          const iterations = Number(bundle.iterations) || PBKDF2_ITERATIONS;
+          const backupKey = await deriveAesKey(pin, saltBytes, iterations);
+          const payload = await decryptJsonPayload(backupKey, bundle.cipherB64, bundle.ivB64);
+          const importedItems = Array.isArray(payload.items) ? payload.items : [];
+
+          if (!vaultState.unlocked) {
+            // استعادة الخزنة بالكامل وهي مقفلة (أو تهيئتها لأول مرة) بنفس الرقم السري للنسخة الاحتياطية
+            const verifier = await encryptJsonPayload(backupKey, { ok: true, app: 'SecureVault', restoredAt: Date.now() });
+            const prevMeta = getVaultMeta();
+            await clearAllEncryptedRecordsFromDb();
+            saveVaultMeta({
+              initialized: true,
+              saltB64: bundle.saltB64,
+              verifierCipherB64: verifier.cipherB64,
+              verifierIvB64: verifier.ivB64,
+              autoLockMinutes: prevMeta.autoLockMinutes
+            });
+
+            vaultState.cryptoKey = backupKey;
+            vaultState.kdfSalt = saltBytes;
+            vaultState.items = [];
+            vaultState.unlocked = true;
+
+            for (const item of importedItems) {
+              const normalized = { ...item, id: item.id || `vitem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` };
+              await saveDecryptedItemToVault(normalized);
+              vaultState.items.push(normalized);
+            }
+
+            closeImportBackupModal();
+            enterUnlockedVault();
+            showToast(`تمت استعادة ${importedItems.length} عنصر وفتح الخزنة`);
+          } else {
+            const modeInput = el.importBackupForm.querySelector('input[name="importMode"]:checked');
+            const mode = modeInput ? modeInput.value : 'merge';
+
+            if (mode === 'replace') {
+              await clearAllEncryptedRecordsFromDb();
+              vaultState.items = [];
+            }
+
+            for (const item of importedItems) {
+              const normalized = { ...item, id: item.id || `vitem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}` };
+              await saveDecryptedItemToVault(normalized);
+              const existingIdx = vaultState.items.findIndex(x => x.id === normalized.id);
+              if (existingIdx >= 0) vaultState.items[existingIdx] = normalized;
+              else vaultState.items.unshift(normalized);
+            }
+
+            closeImportBackupModal();
+            renderVault();
+            showToast(`تم استيراد ${importedItems.length} عنصر إلى الخزنة`);
+          }
+        } catch {
+          el.importBackupError.textContent = 'الرقم السري للنسخة الاحتياطية غير صحيح أو الملف تالف.';
+          el.importBackupError.classList.remove('hidden');
+        } finally {
+          el.btnSubmitImportBackup.disabled = false;
+          el.btnSubmitImportBackup.textContent = 'فك التشفير والاستعادة';
+        }
+      }
+
+      async function handleChangePinSubmit(e) {
+        e.preventDefault();
+        if (!vaultState.unlocked || !vaultState.cryptoKey) return;
+        const newPin = el.newPinInput.value;
+        const confirmPin = el.confirmNewPinInput.value;
+        if (!newPin || newPin.trim().length < 4) {
+          el.changePinError.textContent = 'يجب أن يكون الرقم السري الجديد 4 أحرف/أرقام على الأقل.';
+          el.changePinError.classList.remove('hidden');
+          return;
+        }
+        if (newPin !== confirmPin) {
+          el.changePinError.textContent = 'الرقم السري الجديد وتأكيده غير متطابقين.';
+          el.changePinError.classList.remove('hidden');
+          return;
+        }
+        el.changePinError.classList.add('hidden');
+        el.btnSubmitChangePin.disabled = true;
+        el.btnSubmitChangePin.textContent = 'جاري إعادة التشفير...';
+
+        try {
+          const newSalt = window.crypto.getRandomValues(new Uint8Array(16));
+          const newKey = await deriveAesKey(newPin, newSalt);
+          const newVerifier = await encryptJsonPayload(newKey, { ok: true, app: 'SecureVault', rotatedAt: Date.now() });
+
+          vaultState.cryptoKey = newKey;
+          vaultState.kdfSalt = newSalt;
+          for (const item of vaultState.items) await saveDecryptedItemToVault(item);
+
+          const currentMeta = getVaultMeta();
+          saveVaultMeta({
+            initialized: true,
+            saltB64: bytesToBase64(newSalt),
+            verifierCipherB64: newVerifier.cipherB64,
+            verifierIvB64: newVerifier.ivB64,
+            autoLockMinutes: currentMeta.autoLockMinutes
+          });
+
+          el.newPinInput.value = '';
+          el.confirmNewPinInput.value = '';
+          el.securityModal.classList.add('hidden');
+          el.securityModal.classList.remove('flex');
+          showToast('تم تغيير الرقم السري وإعادة تشفير كافة العناصر بنجاح');
+        } catch {
+          el.changePinError.textContent = 'حدث خطأ أثناء إعادة تشفير البيانات.';
+          el.changePinError.classList.remove('hidden');
+        } finally {
+          el.btnSubmitChangePin.disabled = false;
+          el.btnSubmitChangePin.textContent = 'تحديث الرقم السري';
+        }
+      }
+
+      function populateFolderAndTagFilters() {
+        const folders = new Set();
+        const tags = new Set();
+        for (const item of vaultState.items) {
+          if (item.folder) folders.add(item.folder);
+          for (const t of (item.tags || [])) tags.add(t);
+        }
+        const sortedFolders = Array.from(folders).sort((a, b) => a.localeCompare(b, 'ar'));
+        const sortedTags = Array.from(tags).sort((a, b) => a.localeCompare(b, 'ar'));
+        if (vaultState.folderFilter !== 'all' && !sortedFolders.includes(vaultState.folderFilter)) vaultState.folderFilter = 'all';
+        if (vaultState.tagFilter !== 'all' && !sortedTags.includes(vaultState.tagFilter)) vaultState.tagFilter = 'all';
+
+        el.folderFilterSelect.innerHTML = `<option value="all">جميع المجلدات</option>` + sortedFolders.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+        el.folderFilterSelect.value = vaultState.folderFilter;
+        el.tagFilterSelect.innerHTML = `<option value="all">جميع الوسوم</option>` + sortedTags.map(t => `<option value="${escapeHtml(t)}">#${escapeHtml(t)}</option>`).join('');
+        el.tagFilterSelect.value = vaultState.tagFilter;
+      }
+
+      function populateFolderDatalist() {
+        const folders = Array.from(new Set(vaultState.items.map(i => i.folder).filter(Boolean))).sort((a, b) => a.localeCompare(b, 'ar'));
+        el.existingFoldersDatalist.innerHTML = folders.map(f => `<option value="${escapeHtml(f)}"></option>`).join('');
+      }
+
+      function getFilteredVaultItems() {
+        const q = vaultState.searchQuery.trim().toLowerCase();
+        const list = vaultState.items.filter(item => {
+          if (vaultState.categoryTab !== 'all' && item.category !== vaultState.categoryTab) return false;
+          if (vaultState.starredOnly && !item.starred) return false;
+          if (vaultState.folderFilter !== 'all' && item.folder !== vaultState.folderFilter) return false;
+          if (vaultState.tagFilter !== 'all' && !(item.tags || []).includes(vaultState.tagFilter)) return false;
+          if (q) {
+            const hay = [item.title, item.fileName, item.notes, item.folder, ...(item.tags || [])].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list.sort((a, b) => {
+          switch (vaultState.sortBy) {
+            case 'oldest': return (a.createdAt || 0) - (b.createdAt || 0);
+            case 'name_asc': return (a.title || '').localeCompare(b.title || '', 'ar');
+            case 'size_desc': return (b.size || 0) - (a.size || 0);
+            case 'newest':
+            default: return (b.createdAt || 0) - (a.createdAt || 0);
+          }
+        });
+        return list;
+      }
+
+      function updateVaultStats() {
+        const allItems = vaultState.items;
+        const photos = allItems.filter(i => i.category === 'photo');
+        const docs = allItems.filter(i => i.category === 'document');
+        const others = allItems.filter(i => i.category === 'other');
+        const starred = allItems.filter(i => i.starred);
+        const totalBytes = allItems.reduce((sum, i) => sum + Number(i.size || 0), 0);
+
+        el.statCountAll.textContent = allItems.length;
+        el.statStarredText.textContent = `${starred.length} في المفضلة`;
+        el.statCountPhotos.textContent = photos.length;
+        el.statCountDocsOther.textContent = docs.length + others.length;
+        el.statDocsOtherBreakdown.textContent = `${docs.length} مستند • ${others.length} ملف آخر`;
+        el.tabAllNum.textContent = allItems.length;
+        el.tabPhotoNum.textContent = photos.length;
+        el.tabDocNum.textContent = docs.length;
+        el.tabOtherNum.textContent = others.length;
+        el.statStorageSize.textContent = formatBytes(totalBytes);
+
+        const refBytes = 100 * 1024 * 1024;
+        const pct = totalBytes === 0 ? 0 : Math.min(100, Math.max(4, Math.round((totalBytes / refBytes) * 100)));
+        el.storageProgressBar.style.width = `${pct}%`;
+      }
+
+      function renderVaultGrid(items) {
+        el.vaultGrid.innerHTML = items.map(item => {
+          let thumbHtml = '';
+          if (item.category === 'photo') {
+            const imgSrc = `data:${item.mimeType || 'image/jpeg'};base64,${item.dataB64}`;
+            thumbHtml = `
+              <div data-preview-id="${escapeHtml(item.id)}" class="relative h-44 bg-slate-900 overflow-hidden cursor-pointer group">
+                <img src="${imgSrc}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-vault-950/75 text-emerald-300 backdrop-blur-xs">صورة</span>
+              </div>
+            `;
+          } else if (item.category === 'document') {
+            thumbHtml = `
+              <div data-preview-id="${escapeHtml(item.id)}" class="relative h-44 bg-gradient-to-br from-slate-100 to-slate-200/80 flex flex-col items-center justify-center p-4 cursor-pointer group">
+                <div class="w-14 h-14 rounded-2xl bg-white text-amber-600 shadow-xs flex items-center justify-center group-hover:scale-105 transition">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                </div>
+                <span class="mt-2 text-xs font-bold text-slate-600 truncate max-w-full">${escapeHtml(item.fileName)}</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">مستند</span>
+              </div>
+            `;
+          } else {
+            thumbHtml = `
+              <div data-preview-id="${escapeHtml(item.id)}" class="relative h-44 bg-gradient-to-br from-vault-900/5 to-vault-800/15 flex flex-col items-center justify-center p-4 cursor-pointer group">
+                <div class="w-14 h-14 rounded-2xl bg-white text-vault-800 shadow-xs flex items-center justify-center group-hover:scale-105 transition">
+                  <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+                </div>
+                <span class="mt-2 text-xs font-bold text-slate-600 truncate max-w-full">${escapeHtml(item.fileName)}</span>
+                <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 text-slate-800">ملف آخر</span>
+              </div>
+            `;
+          }
+
+          const starColor = item.starred ? 'text-amber-400' : 'text-slate-300 hover:text-amber-400';
+          const tagsHtml = (item.tags || []).slice(0, 3).map(tag => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">#${escapeHtml(tag)}</span>`).join('');
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200/80 shadow-vault-card hover:shadow-vault-hover hover:border-emerald-200 transition overflow-hidden flex flex-col justify-between">
+              <div>
+                ${thumbHtml}
+                <div class="p-4 space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 data-preview-id="${escapeHtml(item.id)}" class="text-sm font-extrabold text-slate-900 leading-snug line-clamp-1 cursor-pointer hover:text-emerald-700 transition">${escapeHtml(item.title)}</h3>
+                    <button type="button" data-star-id="${escapeHtml(item.id)}" class="p-1 rounded-lg transition cursor-pointer shrink-0 ${starColor}" title="${item.starred ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}">
+                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+                    </button>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-500 tabular-nums">
+                    <span class="font-bold text-slate-600 truncate">${escapeHtml(item.folder || 'عام')}</span>
+                    <span>${formatBytes(item.size)}</span>
+                  </div>
+                  ${item.notes ? `<p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(item.notes)}</p>` : ''}
+                  ${tagsHtml ? `<div class="flex flex-wrap gap-1 pt-0.5">${tagsHtml}</div>` : ''}
+                </div>
+              </div>
+              <div class="px-4 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-1.5">
+                <button type="button" data-preview-id="${escapeHtml(item.id)}" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition cursor-pointer">معاينة</button>
+                <button type="button" data-download-id="${escapeHtml(item.id)}" class="p-1.5 rounded-xl text-slate-600 hover:bg-white hover:text-emerald-700 transition cursor-pointer" title="تنزيل الملف">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                </button>
+                <button type="button" data-edit-id="${escapeHtml(item.id)}" class="p-1.5 rounded-xl text-slate-600 hover:bg-white hover:text-vault-900 transition cursor-pointer" title="تعديل">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                </button>
+                <button type="button" data-delete-id="${escapeHtml(item.id)}" class="p-1.5 rounded-xl text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition cursor-pointer" title="حذف">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function syncCategoryTabsUI() {
+        el.categoryTabs.forEach(btn => {
+          const active = btn.getAttribute('data-category-tab') === vaultState.categoryTab;
+          btn.className = active
+            ? 'category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-white text-vault-900 shadow-xs transition cursor-pointer'
+            : 'category-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        });
+        el.btnFilterStarred.className = vaultState.starredOnly
+          ? 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-amber-300 bg-amber-100 text-amber-900 transition cursor-pointer'
+          : 'inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200 transition cursor-pointer';
+
+        const hasActiveFilter = vaultState.categoryTab !== 'all' || vaultState.starredOnly || vaultState.folderFilter !== 'all' || vaultState.tagFilter !== 'all' || vaultState.searchQuery.trim() !== '';
+        el.btnClearFilters.classList.toggle('hidden', !hasActiveFilter);
+        el.btnClearFilters.classList.toggle('inline-flex', hasActiveFilter);
+      }
+
+      function renderVault() {
+        if (!vaultState.unlocked) return;
+        updateVaultStats();
+        populateFolderAndTagFilters();
+        syncCategoryTabsUI();
+        const filtered = getFilteredVaultItems();
+        el.vaultResultsText.innerHTML = `عرض <span class="font-bold text-slate-800 tabular-nums">${filtered.length}</span> من أصل <span class="font-bold text-slate-800 tabular-nums">${vaultState.items.length}</span> عنصر`;
+
+        if (filtered.length === 0) {
+          el.vaultGrid.classList.add('hidden');
+          el.vaultEmptyState.classList.remove('hidden');
+          if (vaultState.items.length === 0) {
+            el.emptyTitle.textContent = 'خزنتك فارغة حالياً';
+            el.emptyDesc.textContent = 'ابدأ بإضافة صورك الخاصة، مستنداتك المهمة، أو ملفاتك الأخرى. سيتم تشفير كل عنصر محلياً قبل حفظه في قاعدة بيانات المتصفح.';
+            el.btnEmptyCreateSample.classList.remove('hidden');
+          } else {
+            el.emptyTitle.textContent = 'لا توجد عناصر مطابقة للبحث أو الفلترة';
+            el.emptyDesc.textContent = 'جرّب تغيير كلمة البحث أو مسح الفلاتر المحددة لعرض كافة العناصر المحفوظة.';
+            el.btnEmptyCreateSample.classList.add('hidden');
+          }
+          return;
+        }
+
+        el.vaultEmptyState.classList.add('hidden');
+        el.vaultGrid.classList.remove('hidden');
+        renderVaultGrid(filtered);
+      }
+
+      function resetVaultFilters() {
+        vaultState.categoryTab = 'all';
+        vaultState.starredOnly = false;
+        vaultState.searchQuery = '';
+        vaultState.folderFilter = 'all';
+        vaultState.tagFilter = 'all';
+        vaultState.sortBy = 'newest';
+        el.searchVaultInput.value = '';
+        el.folderFilterSelect.value = 'all';
+        el.tagFilterSelect.value = 'all';
+        el.sortVaultSelect.value = 'newest';
+        renderVault();
+      }
+
+      function bindAllEvents() {
+        document.querySelectorAll('[data-toggle-visibility]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.getAttribute('data-toggle-visibility'));
+            if (input) input.type = input.type === 'password' ? 'text' : 'password';
+          });
+        });
+
+        el.setupPasscodeForm.addEventListener('submit', handleSetupPasscode);
+        el.unlockForm.addEventListener('submit', handleUnlockVault);
+
+        el.btnSetupImportBackup.addEventListener('click', () => el.importBackupFileInput.click());
+        el.btnLockImportBackup.addEventListener('click', () => el.importBackupFileInput.click());
+        el.btnTriggerImportBackup.addEventListener('click', () => el.importBackupFileInput.click());
+        el.importBackupFileInput.addEventListener('change', handleImportBackupFileSelected);
+        el.btnCloseImportBackupModal.addEventListener('click', closeImportBackupModal);
+        el.btnCancelImportBackupModal.addEventListener('click', closeImportBackupModal);
+        el.importBackupForm.addEventListener('submit', handleImportBackupSubmit);
+
+        el.btnResetVaultOption.addEventListener('click', () => {
+          askConfirm({
+            title: 'إعادة ضبط الخزنة بالكامل',
+            message: 'تحذير: سيؤدي هذا إلى مسح كافة البيانات المشفرة والرقم السري الحالي من هذا المتصفح. تأكد من وجود نسخة احتياطية إذا كنت بحاجة لبياناتك.',
+            confirmText: 'مسح وإعادة ضبط',
+            onConfirm: async () => {
+              await clearAllEncryptedRecordsFromDb();
+              localStorage.removeItem(META_STORAGE_KEY);
+              vaultState.items = [];
+              vaultState.cryptoKey = null;
+              vaultState.unlocked = false;
+              syncLockScreenMode();
+              showToast('تمت إعادة ضبط الخزنة', 'info');
+            }
+          });
+        });
+
+        el.btnLockVaultNow.addEventListener('click', lockVaultNow);
+        el.btnExportBackup.addEventListener('click', exportEncryptedBackup);
+
+        el.btnOpenSecurityModal.addEventListener('click', () => {
+          el.changePinError.classList.add('hidden');
+          el.changePinForm.reset();
+          el.autoLockSelect.value = String(getVaultMeta().autoLockMinutes ?? 5);
+          el.securityModal.classList.remove('hidden');
+          el.securityModal.classList.add('flex');
+        });
+        el.btnCloseSecurityModal.addEventListener('click', () => { el.securityModal.classList.add('hidden'); el.securityModal.classList.remove('flex'); });
+        el.btnCancelSecurityModal.addEventListener('click', () => { el.securityModal.classList.add('hidden'); el.securityModal.classList.remove('flex'); });
+        el.autoLockSelect.addEventListener('change', (e) => {
+          const mins = Number(e.target.value);
+          const meta = getVaultMeta();
+          meta.autoLockMinutes = isNaN(mins) ? 5 : mins;
+          saveVaultMeta(meta);
+          updateAutoLockLabel();
+          resetIdleTimer();
+          showToast('تم تحديث مدة القفل التلقائي');
+        });
+        el.changePinForm.addEventListener('submit', handleChangePinSubmit);
+
+        el.btnOpenUploadModal.addEventListener('click', () => openUploadModal([]));
+        el.btnEmptyUpload.addEventListener('click', () => openUploadModal([]));
+        el.btnEmptyCreateSample.addEventListener('click', createWelcomeEncryptedNote);
+        el.btnQuickChooseFiles.addEventListener('click', (e) => { e.stopPropagation(); openUploadModal([]); setTimeout(() => el.filePickerInput.click(), 60); });
+        el.quickDropzone.addEventListener('click', () => { openUploadModal([]); setTimeout(() => el.filePickerInput.click(), 60); });
+
+        ['dragenter', 'dragover'].forEach(evName => {
+          el.quickDropzone.addEventListener(evName, (e) => { e.preventDefault(); el.quickDropzone.classList.add('border-emerald-500', 'bg-emerald-50/50'); });
+          el.modalDropArea.addEventListener(evName, (e) => { e.preventDefault(); el.modalDropArea.classList.add('border-emerald-500', 'bg-emerald-50'); });
+        });
+        ['dragleave', 'drop'].forEach(evName => {
+          el.quickDropzone.addEventListener(evName, (e) => { e.preventDefault(); el.quickDropzone.classList.remove('border-emerald-500', 'bg-emerald-50/50'); });
+          el.modalDropArea.addEventListener(evName, (e) => { e.preventDefault(); el.modalDropArea.classList.remove('border-emerald-500', 'bg-emerald-50'); });
+        });
+        el.quickDropzone.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.length) openUploadModal(e.dataTransfer.files); });
+        el.modalDropArea.addEventListener('click', () => el.filePickerInput.click());
+        el.modalDropArea.addEventListener('drop', (e) => {
+          if (e.dataTransfer?.files?.length) {
+            vaultState.selectedFiles = vaultState.selectedFiles.concat(Array.from(e.dataTransfer.files));
+            renderSelectedFilesList();
+          }
+        });
+        el.filePickerInput.addEventListener('change', (e) => {
+          if (e.target.files?.length) {
+            vaultState.selectedFiles = vaultState.selectedFiles.concat(Array.from(e.target.files));
+            renderSelectedFilesList();
+          }
+          e.target.value = '';
+        });
+        el.selectedFilesList.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-remove-selected]');
+          if (!btn) return;
+          vaultState.selectedFiles.splice(Number(btn.getAttribute('data-remove-selected')), 1);
+          renderSelectedFilesList();
+        });
+        el.btnCloseUploadModal.addEventListener('click', closeUploadModal);
+        el.btnCancelUploadModal.addEventListener('click', closeUploadModal);
+        el.uploadForm.addEventListener('submit', handleUploadSubmit);
+
+        el.vaultGrid.addEventListener('click', (e) => {
+          const previewEl = e.target.closest('[data-preview-id]');
+          if (previewEl) return openPreviewModal(previewEl.getAttribute('data-preview-id'));
+          const starBtn = e.target.closest('[data-star-id]');
+          if (starBtn) return toggleItemStar(starBtn.getAttribute('data-star-id'));
+          const downloadBtn = e.target.closest('[data-download-id]');
+          if (downloadBtn) {
+            const item = vaultState.items.find(i => i.id === downloadBtn.getAttribute('data-download-id'));
+            if (item) downloadItemFile(item);
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-id]');
+          if (editBtn) return openEditModal(editBtn.getAttribute('data-edit-id'));
+          const deleteBtn = e.target.closest('[data-delete-id]');
+          if (deleteBtn) return requestDeleteItem(deleteBtn.getAttribute('data-delete-id'));
+        });
+
+        el.btnCloseEditModal.addEventListener('click', closeEditModal);
+        el.btnCancelEditModal.addEventListener('click', closeEditModal);
+        el.editItemForm.addEventListener('submit', handleEditSubmit);
+
+        el.btnClosePreviewModal.addEventListener('click', closePreviewModal);
+        el.previewModal.addEventListener('click', (e) => { if (e.target === el.previewModal) closePreviewModal(); });
+        el.btnPreviewPrev.addEventListener('click', () => stepPreview(-1));
+        el.btnPreviewNext.addEventListener('click', () => stepPreview(1));
+        el.btnPreviewDownload.addEventListener('click', () => {
+          const item = vaultState.items.find(i => i.id === vaultState.previewItemId);
+          if (item) downloadItemFile(item);
+        });
+
+        el.btnDialogCancel.addEventListener('click', closeConfirmDialog);
+        el.btnDialogConfirm.addEventListener('click', () => {
+          const fn = confirmCallback;
+          closeConfirmDialog();
+          if (typeof fn === 'function') fn();
+        });
+
+        el.categoryTabs.forEach(tab => tab.addEventListener('click', () => { vaultState.categoryTab = tab.getAttribute('data-category-tab'); renderVault(); }));
+        el.btnFilterStarred.addEventListener('click', () => { vaultState.starredOnly = !vaultState.starredOnly; renderVault(); });
+        el.btnClearFilters.addEventListener('click', resetVaultFilters);
+        el.searchVaultInput.addEventListener('input', (e) => { vaultState.searchQuery = e.target.value; renderVault(); });
+        el.folderFilterSelect.addEventListener('change', (e) => { vaultState.folderFilter = e.target.value; renderVault(); });
+        el.tagFilterSelect.addEventListener('change', (e) => { vaultState.tagFilter = e.target.value; renderVault(); });
+        el.sortVaultSelect.addEventListener('change', (e) => { vaultState.sortBy = e.target.value; renderVault(); });
+
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(evt => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+
+        document.addEventListener('keydown', (e) => {
+          if (!el.previewModal.classList.contains('hidden')) {
+            if (e.key === 'ArrowRight') return stepPreview(-1);
+            if (e.key === 'ArrowLeft') return stepPreview(1);
+          }
+          if (e.key === 'Escape') {
+            if (!el.confirmDialogModal.classList.contains('hidden')) closeConfirmDialog();
+            else if (!el.importBackupModal.classList.contains('hidden')) closeImportBackupModal();
+            else if (!el.previewModal.classList.contains('hidden')) closePreviewModal();
+            else if (!el.editItemModal.classList.contains('hidden')) closeEditModal();
+            else if (!el.uploadModal.classList.contains('hidden')) closeUploadModal();
+            else if (!el.securityModal.classList.contains('hidden')) { el.securityModal.classList.add('hidden'); el.securityModal.classList.remove('flex'); }
+          }
+        });
+      }
+
+      function initVault() {
+        bindAllEvents();
+        syncLockScreenMode();
+      }
+
+      document.addEventListener('DOMContentLoaded', initVault);
+    })();
+  </script>
+</body>
+            </html>
